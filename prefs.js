@@ -38,14 +38,14 @@ export default class PomodoroPreferences extends ExtensionPreferences {
 
         panelGroup.add(this._createImagePickerRow(
             settings, 'custom-pomodoro-icon', 'Custom base icon',
-            'Replace base icon', window
+            'Replace base icon', 'pomodoro', window
         ));
 
         panelGroup.add(this._createImagePickerRow(
             settings, 'custom-break-icon', 'Custom base icon',
-            'Replace base icon', window
+            'Replace base icon', 'break', window
         ));
-        
+
 
         // Theme Group
         const themeGroup = new Adw.PreferencesGroup({
@@ -478,9 +478,16 @@ export default class PomodoroPreferences extends ExtensionPreferences {
         settings.bind(key, row, 'active', Gio.SettingsBindFlags.DEFAULT);
         return row;
     }
-    _createImagePickerRow(settings, key, title, subtitle, window) {
+
+    _createImagePickerRow(settings, key, title, subtitle, filenamePrefix, window) {
         const currentPath = settings.get_string(key);
-        const extensionPath = this.path;
+
+        // Custom icons are stored in the user data directory
+        const iconsDir = GLib.build_filenamev([
+            GLib.get_user_data_dir(),
+            this.uuid,
+            'icons',
+        ]);
 
         const row = new Adw.ActionRow({
             title,
@@ -501,46 +508,69 @@ export default class PomodoroPreferences extends ExtensionPreferences {
             imageFilter.add_mime_type('image/png');
             imageFilter.add_pattern('*.png');
 
-        
+
             const filterModel = new Gio.ListStore({item_type: Gtk.FileFilter});
             filterModel.append(imageFilter);
             dialog.filters = filterModel;
 
             dialog.open(window, null, (_dialog, result) => {
+                let file;
                 try {
-                    const file = dialog.open_finish(result);
-                    if (file) {
-                        const path = file.get_path();
-
-                        const image = GdkPixbuf.Pixbuf.new_from_file(path);
-                        if (image.width !== 16 || image.height !== 16) {
-                            console.log('Image must be 16x16!');
-                            return;
-                        }
-
-                        const source = file;
-                        const destPath = GLib.build_filenamev([
-                            extensionPath,
-                            'assets',
-                            'images',
-                            source.get_basename(),
-                        ]);
-                        
-                        const dest = Gio.File.new_for_path(destPath);
-
-                        source.copy(    
-                            dest,
-                            Gio.FileCopyFlags.OVERWRITE,
-                            null,
-                            null
-                        );
-
-                        settings.set_string(key, source.get_basename());
-                        row.subtitle = path.split('/').pop();
-                    }
-                } catch {                    
-                    // User cancelled the dialog
+                    file = dialog.open_finish(result);
+                } catch (e) {
+                    // Closing the dialog without picking a file is not an error
+                    if (!e.matches(Gtk.DialogError, Gtk.DialogError.DISMISSED))
+                        this._showError(window, 'Could not open the file', e.message);
+                    return;
                 }
+
+                if (!file)
+                    return;
+
+                const path = file.get_path();
+                if (!path) {
+                    this._showError(window, 'Unsupported location',
+                        'The icon has to be a file stored on this computer.');
+                    return;
+                }
+
+                let image;
+                try {
+                    image = GdkPixbuf.Pixbuf.new_from_file(path);
+                } catch (e) {
+                    this._showError(window, 'Could not load the image', e.message);
+                    return;
+                }
+
+                if (image.width !== 16 || image.height !== 16) {
+                    this._showError(window, 'Wrong image size',
+                        'The icon must be 16x16 pixels, but the selected ' +
+                        `image is ${image.width}x${image.height}.`);
+                    return;
+                }
+
+                const destPath = GLib.build_filenamev([
+                    iconsDir,
+                    `${filenamePrefix}-${file.get_basename()}`,
+                ]);
+
+                try {
+                    GLib.mkdir_with_parents(iconsDir, 0o755);
+                    const dest = Gio.File.new_for_path(destPath);
+
+                    file.copy(
+                        dest,
+                        Gio.FileCopyFlags.OVERWRITE,
+                        null,
+                        null
+                    );
+                } catch (e) {
+                    this._showError(window, 'Could not save the image', e.message);
+                    return;
+                }
+
+                settings.set_string(key, destPath);
+                row.subtitle = file.get_basename();
             });
         });
         row.add_suffix(browseBtn);
@@ -558,6 +588,18 @@ export default class PomodoroPreferences extends ExtensionPreferences {
         row.add_suffix(resetBtn);
 
         return row;
+    }
+
+    _showError(window, heading, body) {
+        const dialog = new Adw.MessageDialog({
+            heading,
+            body,
+            transient_for: window,
+            modal: true,
+            close_response: 'close',
+        });
+        dialog.add_response('close', 'Close');
+        dialog.present();
     }
 
     _createSoundPickerRow(settings, key, title, subtitle, window) {

@@ -395,16 +395,8 @@ export const PomodoroIndicator = GObject.registerClass(
                 style_class: 'panel-status-menu-box pomodoro-panel-box',
             });
 
-            const icon_path = this._settings.get_string('custom-pomodoro-icon') || 'fruit.png';
-            const iconPath = GLib.build_filenamev([
-                this._extensionPath,
-                'assets',
-                'images',
-                icon_path,
-            ]);
-            const iconFile = Gio.File.new_for_path(iconPath);
             this._icon = new St.Icon({
-                gicon: Gio.FileIcon.new(iconFile),
+                gicon: Gio.FileIcon.new(this._getIconFile(this._timer.intervalType)),
                 style_class: 'system-status-icon pomodoro-icon',
             });
 
@@ -795,14 +787,14 @@ export const PomodoroIndicator = GObject.registerClass(
             );
 
             this._settingsSignals.push(
-                this._settings.connect('changed::custom-pomodoro-icon', () => { this._updateIconStyle();
-            })
-            ); 
+                this._settings.connect('changed::custom-pomodoro-icon',
+                    () => this._updateIconStyle())
+            );
 
             this._settingsSignals.push(
-                this._settings.connect('changed::custom-break-icon', () => { this._updateIconStyle();
-            })
-            ); 
+                this._settings.connect('changed::custom-break-icon',
+                    () => this._updateIconStyle())
+            );
 
             this._settingsSignals.push(
                 this._settings.connect('changed::show-timer-always', updateUI)
@@ -1004,18 +996,7 @@ export const PomodoroIndicator = GObject.registerClass(
             this._icon.remove_style_class_name('pomodoro-paused');
 
             // Swap icon based on interval type
-            const pomodoro_icon = this._settings.get_string('custom-pomodoro-icon') || 'fruit.png';
-            const break_icon = this._settings.get_string('custom-break-icon') || 'coffee.png';
-            const iconName =
-        intervalType === IntervalType.WORK ? pomodoro_icon : break_icon;
-            const iconPath = GLib.build_filenamev([
-                this._extensionPath,
-                'assets',
-                'images',
-                iconName,
-            ]);
-            const iconFile = Gio.File.new_for_path(iconPath);
-            this._icon.gicon = Gio.FileIcon.new(iconFile);
+            this._icon.gicon = Gio.FileIcon.new(this._getIconFile(intervalType));
 
             if (state === TimerState.PAUSED)
                 this._icon.add_style_class_name('pomodoro-paused');
@@ -1023,6 +1004,25 @@ export const PomodoroIndicator = GObject.registerClass(
                 this._icon.add_style_class_name('pomodoro-work');
             else
                 this._icon.add_style_class_name('pomodoro-break');
+        }
+
+        _getIconFile(intervalType) {
+            const isWork = intervalType === IntervalType.WORK;
+            const customPath = this._settings.get_string(
+                isWork ? 'custom-pomodoro-icon' : 'custom-break-icon'
+            );
+
+            // A custom icon that has been moved or deleted after it was
+            // selected falls back to the bundled icon
+            if (customPath && Gio.File.new_for_path(customPath).query_exists(null))
+                return Gio.File.new_for_path(customPath);
+
+            return Gio.File.new_for_path(GLib.build_filenamev([
+                this._extensionPath,
+                'assets',
+                'images',
+                isWork ? 'fruit.png' : 'coffee.png',
+            ]));
         }
 
         _themedBtnClass(modifier) {
