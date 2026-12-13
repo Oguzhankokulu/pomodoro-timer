@@ -2,14 +2,15 @@
   "name": "Pomodoro Timer",
   "description": "Pomodoro timer with adjustable intervals, sound notifications, and auto-suspend prevention.",
   "uuid": "pomodoro-timer@Oguzhankokulu.github.com",
-  "version-name": "2.1",
+  "version-name": "2.2",
   "shell-version": [
     "45",
     "46",
     "47",
     "48",
     "49",
-    "50"
+    "50",
+    "51"
   ],
   "url": "https://github.com/Oguzhankokulu/pomodoro-timer",
   "settings-schema": "org.gnome.shell.extensions.pomodoro-timer",

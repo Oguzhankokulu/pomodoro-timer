@@ -8,7 +8,7 @@
 
   <br>
 
-  <img src="https://img.shields.io/badge/GNOME_Shell-45 | 46 | 47 | 48 | 49 | 50-blue?style=flat-square&logo=gnome&logoColor=white">
+  <img src="https://img.shields.io/badge/GNOME_Shell-45 | 46 | 47 | 48 | 49 | 50 | 51-blue?style=flat-square&logo=gnome&logoColor=white">
   <img src="https://img.shields.io/badge/License-GPL--3.0-green?style=flat-square">
 
 </div>
@@ -212,6 +212,11 @@ Open preferences via the dropdown menu, Extension Manager, or command line:
 ```bash
 gnome-extensions prefs pomodoro-timer@Oguzhankokulu.github.com
 ```
+
+Enable **Compact Menu** on the Appearance page to show only the current interval,
+remaining time, Start/Pause, Skip, More, and Settings in the panel dropdown.
+More contains Reset and Reset All. Session lengths and interval count can be
+changed on the Behavior page; task management is on the Tasks page.
 
 <br>
 
