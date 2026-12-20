@@ -196,6 +196,14 @@ export default class PomodoroPreferences extends ExtensionPreferences {
                 'Play ticking sound while running'
             )
         );
+        const tickWorkOnlyRow = this._createSwitchRow(
+            settings,
+            'tick-sound-work-only',
+            'Tick Only During Work',
+            'Stay silent during breaks'
+        );
+        settings.bind('tick-sound-enabled', tickWorkOnlyRow, 'sensitive', Gio.SettingsBindFlags.GET);
+        soundGroup.add(tickWorkOnlyRow);
 
         const eventVolumeAdjustment = new Gtk.Adjustment({
             lower: 0,

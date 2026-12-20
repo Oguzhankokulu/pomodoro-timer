@@ -118,7 +118,7 @@ It lives in your top panel and gives you timer controls, task management, focus 
 ### Sounds
 
 - **Event Sounds** — Audio alerts when the timer starts and completes
-- **Tick Sound** — Optional ticking sound while running
+- **Tick Sound** — Optional ticking sound while running, or only during work sessions
 - **Separate Volumes** — Independent volume controls for events and ticking
 
 ### Mouse Shortcuts
