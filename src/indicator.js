@@ -716,7 +716,6 @@ export const PomodoroIndicator = GObject.registerClass(
                     this._updateUI();
                     if (newState === TimerState.RUNNING && oldState === TimerState.IDLE) {
                         this._soundManager.playStartSound();
-                        this._soundManager.startTickLoop();
                         this._suspendInhibitor.inhibit();
                         if (this._timer.intervalType === IntervalType.WORK)
                             this._focusModeManager.activate();
@@ -724,7 +723,6 @@ export const PomodoroIndicator = GObject.registerClass(
                         newState === TimerState.RUNNING &&
             oldState === TimerState.PAUSED
                     ) {
-                        this._soundManager.startTickLoop();
                         this._suspendInhibitor.inhibit();
                         if (this._timer.intervalType === IntervalType.WORK)
                             this._focusModeManager.activate();
@@ -732,10 +730,10 @@ export const PomodoroIndicator = GObject.registerClass(
                         newState === TimerState.PAUSED ||
             newState === TimerState.IDLE
                     ) {
-                        this._soundManager.stopTickLoop();
                         this._suspendInhibitor.uninhibit();
                         this._focusModeManager.deactivate();
                     }
+                    this._syncTickSound();
                     this._syncIdleMonitoring();
                 })
             );
@@ -843,6 +841,11 @@ export const PomodoroIndicator = GObject.registerClass(
                     this._textFollowsPointer = this._settings.get_boolean('text-follows-pointer');
                 })
             );
+            for (const key of ['tick-sound-enabled', 'tick-sound-work-only']) {
+                this._settingsSignals.push(
+                    this._settings.connect(`changed::${key}`, () => this._syncTickSound())
+                );
+            }
             this._settingsSignals.push(
                 this._settings.connect('changed::idle-detection-enabled', () => {
                     this._syncIdleMonitoring();
@@ -858,6 +861,15 @@ export const PomodoroIndicator = GObject.registerClass(
                     this._syncIdleMonitoring();
                 })
             );
+        }
+
+        _syncTickSound() {
+            const workOnly = this._settings.get_boolean('tick-sound-work-only');
+            if (this._timer.state === TimerState.RUNNING &&
+                (!workOnly || this._timer.intervalType === IntervalType.WORK))
+                this._soundManager.startTickLoop();
+            else
+                this._soundManager.stopTickLoop();
         }
 
         // --- Idle Detection ---

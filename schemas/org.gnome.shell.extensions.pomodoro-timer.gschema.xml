@@ -45,6 +45,11 @@
       <default>false</default>
       <summary>Enable tick sound</summary>
     </key>
+
+    <key name="tick-sound-work-only" type="b">
+      <default>false</default>
+      <summary>Play the tick sound only during work sessions</summary>
+    </key>
     
     <key name="event-sound-volume" type="d">
       <default>0.5</default>
