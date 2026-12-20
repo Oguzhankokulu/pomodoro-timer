@@ -103,7 +103,7 @@
       <summary>Custom button text color</summary>
     </key>
 
-    <key name="playful-effects" type="b">
+    <key name="button-animations" type="b">
       <default>true</default>
       <summary>Animate menu buttons on press and hover</summary>
     </key>

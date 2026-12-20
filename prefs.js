@@ -104,19 +104,19 @@ export default class PomodoroPreferences extends ExtensionPreferences {
                 systemThemeRow.active = false;
         });
 
-        // Effects Group
-        const effectsGroup = new Adw.PreferencesGroup({
-            title: 'Effects',
-            description: 'Shown only when system animations are on',
+        // Animations Group
+        const animationsGroup = new Adw.PreferencesGroup({
+            title: 'Animations',
+            description: 'Needs animations turned on in your system settings',
         });
-        appearancePage.add(effectsGroup);
+        appearancePage.add(animationsGroup);
 
-        effectsGroup.add(
+        animationsGroup.add(
             this._createSwitchRow(
                 settings,
-                'playful-effects',
-                'Playful Effects',
-                'Buttons dip when pressed and their text follows the pointer'
+                'button-animations',
+                'Button Animations',
+                'Buttons shrink when pressed and their text follows the pointer'
             )
         );
 
