@@ -21,7 +21,7 @@
 
 Pomodoro Timer is a **full-featured productivity extension** for GNOME Shell built around the [Pomodoro Technique](https://en.wikipedia.org/wiki/Pomodoro_Technique).
 
-It lives in your top panel and gives you timer controls, task management, focus mode with wallpaper switching and Do Not Disturb, session statistics with charts, configurable keyboard shortcuts, sound notifications, idle detection, and a suspend inhibitor — all without leaving your desktop.
+It lives in your top panel and gives you a progress-ring timer, task management, focus mode with wallpaper switching and Do Not Disturb, session statistics with charts, custom colors and animations, configurable keyboard shortcuts, sound notifications, idle detection, and a suspend inhibitor — all without leaving your desktop.
 
 > Whether you're deep in a coding session or studying for exams, Pomodoro Timer keeps you on track with minimal friction.
 
@@ -82,6 +82,9 @@ It lives in your top panel and gives you timer controls, task management, focus 
 - **Auto-start** — Optionally auto-start breaks after work and work after breaks
 - **Session Persistence** — Timer state survives screen lock/unlock cycles
 - **System Notifications** — Get notified when work sessions and breaks end
+- **Progress Ring** — The menu shows the remaining time inside a ring that fills smoothly
+- **Quick Session Lengths** — Change durations and intervals right from the menu
+- **Compact Menu** — Optionally show only the timer and its main controls
 - **Minimal Panel UI** — Timer hidden when idle, shown only when running
 
 ### Focus Mode
@@ -94,19 +97,28 @@ It lives in your top panel and gives you timer controls, task management, focus 
 
 ### Task Management
 
+- **Current Task** — Your current task sits at the top of the Tasks page with its progress, ready to complete or edit
 - **Create Tasks** — Add tasks with title, difficulty (1–10), and estimated pomodoros
+- **Up Next** — Queue tasks and make any of them the current one with a single click
 - **Repeated Tasks** — Tasks that stay active and reset progress on completion
 - **Auto-complete** — Optionally complete tasks when estimated pomodoros are reached
 - **Track Progress** — See pomodoro progress per task in real time
-- **Assign to Sessions** — Link tasks to your current timer session
+- **Assign to Sessions** — Pick or change the current task from the panel menu
 - **Task History** — Completed tasks are archived with timestamps
 
 ### Statistics
 
-- **Session Tracking** — Total sessions, total hours, streaks, efficiency score
-- **Task Stats** — Tasks completed, average difficulty, average pomodoros per task
-- **Visual Charts** — Bar charts for last 7 days, 4 weeks, and 12 months
+- **At a Glance** — Focus time, sessions, current and best streak, and tasks completed
+- **Activity Chart** — One bar chart that switches between the last 7 days, 4 weeks, and 12 months
+- **Task Stats** — Average difficulty, average pomodoros per task, and an efficiency score
 - **Persistent Data** — Stats survive extension restarts and updates
+
+### Appearance
+
+- **System Theme** — Blend with GNOME theme colors instead of the default red
+- **Custom Colors** — Pick your own colors for the progress ring and buttons
+- **Magnetic Buttons** — Menu buttons lean toward the pointer and bump into each other
+- **Animations** — The panel tomato flips, the ring glides, numbers hop and reset arrows spin; they stay off when system animations are off
 
 ### Keyboard Shortcuts
 
@@ -133,7 +145,6 @@ It lives in your top panel and gives you timer controls, task management, focus 
 
 - **Suspend Inhibitor** — Keeps your system awake during pomodoros
 - **Away from Desk Detection** — Detects when you leave during a session. Auto-pause mode pauses the timer; ask-on-return mode lets you keep or discard elapsed time
-- **System Theme Support** — Blend with GNOME theme colors instead of the default red
 
 <br>
 
@@ -215,7 +226,8 @@ gnome-extensions prefs pomodoro-timer@Oguzhankokulu.github.com
 
 Enable **Compact Menu** on the Appearance page to show only the current interval,
 remaining time, the timer controls, and Settings in the panel dropdown.
-Session lengths and interval count can be changed on the Behavior page; task
+Session lengths and interval count can be changed on the Behavior page or from
+**Session Lengths** in the menu; task
 management is on the Tasks page.
 
 <br>
