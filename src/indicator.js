@@ -340,7 +340,7 @@ export const PomodoroIndicator = GObject.registerClass(
 
             this._useSystemTheme = this._settings.get_boolean('use-system-theme');
             this._useCustomColors = this._settings.get_boolean('custom-colors-enabled');
-            this._buttonAnimations = this._settings.get_boolean('button-animations');
+            this._textFollowsPointer = this._settings.get_boolean('text-follows-pointer');
 
             this._buildPanelButton();
 
@@ -844,8 +844,8 @@ export const PomodoroIndicator = GObject.registerClass(
                 );
             }
             this._settingsSignals.push(
-                this._settings.connect('changed::button-animations', () => {
-                    this._buttonAnimations = this._settings.get_boolean('button-animations');
+                this._settings.connect('changed::text-follows-pointer', () => {
+                    this._textFollowsPointer = this._settings.get_boolean('text-follows-pointer');
                 })
             );
             this._settingsSignals.push(
@@ -1089,7 +1089,7 @@ export const PomodoroIndicator = GObject.registerClass(
         _addPressFeedback(btn) {
             btn.set_pivot_point(0.5, 0.5);
             btn.connect('notify::pressed', () => {
-                const scale = btn.pressed && this._buttonAnimations ? 0.97 : 1;
+                const scale = btn.pressed ? 0.97 : 1;
                 btn.ease({
                     scale_x: scale,
                     scale_y: scale,
@@ -1101,7 +1101,7 @@ export const PomodoroIndicator = GObject.registerClass(
 
         _addMagneticLabel(btn) {
             btn.connect('motion-event', (actor, event) => {
-                if (!this._buttonAnimations || !btn.hover || !St.Settings.get().enable_animations)
+                if (!this._textFollowsPointer || !btn.hover || !St.Settings.get().enable_animations)
                     return Clutter.EVENT_PROPAGATE;
 
                 const [, x, y] = btn.transform_stage_point(...event.get_coords());

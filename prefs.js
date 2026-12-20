@@ -114,9 +114,9 @@ export default class PomodoroPreferences extends ExtensionPreferences {
         animationsGroup.add(
             this._createSwitchRow(
                 settings,
-                'button-animations',
-                'Button Animations',
-                'Buttons shrink when pressed and their text follows the pointer'
+                'text-follows-pointer',
+                'Text Follows Pointer',
+                'Button text leans toward the pointer'
             )
         );
 

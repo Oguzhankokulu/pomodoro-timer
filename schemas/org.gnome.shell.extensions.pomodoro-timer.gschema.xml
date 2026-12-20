@@ -103,9 +103,9 @@
       <summary>Custom button text color</summary>
     </key>
 
-    <key name="button-animations" type="b">
+    <key name="text-follows-pointer" type="b">
       <default>true</default>
-      <summary>Animate menu buttons on press and hover</summary>
+      <summary>Move button text toward the pointer</summary>
     </key>
 
     <!-- Panel Display Settings -->
