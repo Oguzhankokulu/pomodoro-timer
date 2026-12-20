@@ -2,8 +2,6 @@
 // Uses DBus org.gnome.SessionManager to prevent auto-suspend
 import Gio from 'gi://Gio';
 
-
-
 // Inhibit flags
 const INHIBIT_SUSPEND = 4; // Inhibit suspending the session or computer
 const INHIBIT_IDLE = 8; // Inhibit the session being marked as idle
@@ -29,8 +27,8 @@ export class SuspendInhibitor {
             </interface>
         </node>`;
 
-        const DBusSessionManagerProxy = Gio.DBusProxy.makeProxyWrapper(
-            DBusSessionManagerIface
+        const DBusSessionManagerProxy = /** @type {any} */ (
+            Gio.DBusProxy.makeProxyWrapper(DBusSessionManagerIface)
         );
 
         this._sessionManager = new DBusSessionManagerProxy(

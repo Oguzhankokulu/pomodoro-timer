@@ -12,22 +12,6 @@ export function formatTime(seconds) {
 
 /**
  *
- * @param {number} seconds
- */
-export function secondsToMinutes(seconds) {
-    return Math.floor(seconds / 60);
-}
-
-/**
- *
- * @param {number} minutes
- */
-export function minutesToSeconds(minutes) {
-    return minutes * 60;
-}
-
-/**
- *
  * @param {string} intervalType
  */
 export function getIntervalDisplayName(intervalType) {
