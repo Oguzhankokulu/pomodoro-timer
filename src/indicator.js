@@ -370,8 +370,8 @@ export const PomodoroIndicator = GObject.registerClass(
 
             // Reload data from disk when popup opens (syncs with prefs changes)
             this._menuOpenId = this.menu.connect('open-state-changed', (_menu, isOpen) => {
+                this._animations.squish(this._icon);
                 if (isOpen) {
-                    this._animations.squish(this._icon);
                     this._updateMenuMode();
                     this._dataStore.load();
                     this._updateTaskSection();
