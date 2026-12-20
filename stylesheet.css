@@ -20,66 +20,127 @@
     margin-left: 4px;
 }
 
-.pomodoro-status-box {
-    background-color: #e74c3c;
-    color: white;
-    font-weight: bold;
-    font-size: 1.1em;
-    padding: 8px 24px;
-    border-radius: 8px;
-    text-align: center;
+/* Menu */
+.pomodoro-menu {
+    min-width: 320px;
 }
 
-.pomodoro-interval-label {
-    font-weight: bold;
-    opacity: 0.8;
+/* Shell dims rows that are not clickable themselves */
+.pomodoro-menu-row:insensitive {
+    color: inherit;
 }
 
+/* Timer */
+.pomodoro-ring {
+    width: 12em;
+    height: 12em;
+    -ring-width: 8px;
+    -ring-color: #e74c3c;
+    -ring-track-color: rgba(128, 128, 128, 0.25);
+}
+
+.pomodoro-session-label {
+    font-weight: bold;
+    color: #e74c3c;
+    transition-duration: 150ms;
+}
+
+.pomodoro-time-label {
+    font-size: 2.8em;
+    font-weight: bold;
+    font-feature-settings: "tnum";
+}
+
+.pomodoro-count-label {
+    font-size: 0.9em;
+}
+
+/* Buttons */
 .pomodoro-button-row {
-    spacing: 8px;
+    spacing: 12px;
 }
 
-.pomodoro-control-btn {
-    min-width: 80px;
-    min-height: 32px;
-    padding: 6px 12px;
-    border-radius: 8px;
+.pomodoro-primary-btn {
+    min-height: 36px;
+    padding: 0 16px;
+    border-radius: 18px;
     font-weight: bold;
-    border: none;
     background-color: #e74c3c;
     color: white;
+    transition-duration: 150ms;
 }
 
-.pomodoro-control-btn:hover {
+.pomodoro-primary-btn:hover {
     background-color: #ec7063;
 }
 
-.pomodoro-control-btn:active {
+.pomodoro-primary-btn:active {
     background-color: #c0392b;
 }
 
-.pomodoro-btn-primary,
-.pomodoro-btn-secondary,
-.pomodoro-btn-warning,
-.pomodoro-btn-danger {
-    background-color: #e74c3c;
-    color: white;
+.pomodoro-primary-btn-custom:hover {
+    box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.12);
 }
 
-.pomodoro-btn-primary:hover,
-.pomodoro-btn-secondary:hover,
-.pomodoro-btn-warning:hover,
-.pomodoro-btn-danger:hover {
-    background-color: #ec7063;
+.pomodoro-primary-btn-custom:active {
+    box-shadow: inset 0 0 0 100px rgba(0, 0, 0, 0.15);
 }
 
-.pomodoro-btn-primary:active,
-.pomodoro-btn-secondary:active,
-.pomodoro-btn-warning:active,
-.pomodoro-btn-danger:active {
-    background-color: #c0392b;
+.pomodoro-primary-btn-themed {
+    min-height: 36px;
+    padding: 0 16px;
+    border-radius: 18px;
+    transition-duration: 150ms;
 }
 
+.pomodoro-icon-btn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 18px;
+    transition-duration: 150ms;
+}
+
+.pomodoro-neutral-btn {
+    background-color: rgba(128, 128, 128, 0.2);
+}
+
+.pomodoro-neutral-btn:hover {
+    background-color: rgba(128, 128, 128, 0.3);
+}
+
+.pomodoro-neutral-btn:active {
+    background-color: rgba(128, 128, 128, 0.4);
+}
+
+.pomodoro-flat-btn {
+    padding: 4px 12px;
+    border-radius: 14px;
+    font-size: 0.9em;
+    transition-duration: 150ms;
+}
+
+.pomodoro-flat-btn:hover {
+    background-color: rgba(128, 128, 128, 0.2);
+}
+
+.pomodoro-flat-btn:active {
+    background-color: rgba(128, 128, 128, 0.3);
+}
+
+.pomodoro-check-btn {
+    width: 20px;
+    height: 20px;
+    border-radius: 12px;
+    border: 2px solid rgba(128, 128, 128, 0.5);
+    transition-duration: 150ms;
+}
+
+.pomodoro-check-btn:hover {
+    background-color: rgba(128, 128, 128, 0.3);
+}
+
+/* Session lengths */
 .pomodoro-duration-row {
     spacing: 8px;
     padding: 2px 0;
@@ -96,6 +157,10 @@
     font-feature-settings: "tnum";
 }
 
+.pomodoro-interval-value {
+    margin: 0 4px;
+}
+
 .pomodoro-duration-value-btn {
     background-color: transparent;
     border: none;
@@ -104,7 +169,7 @@
 }
 
 .pomodoro-duration-value-btn:hover {
-    background-color: rgba(255, 255, 255, 0.1);
+    background-color: rgba(128, 128, 128, 0.2);
 }
 
 .pomodoro-duration-entry {
@@ -121,17 +186,17 @@
     min-width: 28px;
     min-height: 28px;
     border-radius: 6px;
-    background-color: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background-color: rgba(128, 128, 128, 0.2);
+    border: 1px solid rgba(128, 128, 128, 0.3);
     font-weight: bold;
 }
 
 .pomodoro-adjust-button:hover {
-    background-color: rgba(255, 255, 255, 0.2);
+    background-color: rgba(128, 128, 128, 0.3);
 }
 
 .pomodoro-adjust-button:active {
-    background-color: rgba(255, 255, 255, 0.3);
+    background-color: rgba(128, 128, 128, 0.4);
 }
 
 .pomodoro-paused {
@@ -144,10 +209,6 @@
     padding: 2px 0;
 }
 
-.pomodoro-task-icon {
-    color: rgba(255, 255, 255, 0.7);
-}
-
 .pomodoro-task-title {
     font-size: 13px;
     font-weight: bold;
@@ -155,41 +216,6 @@
 
 .pomodoro-task-progress {
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.6);
     min-width: 32px;
-}
-
-/* Prefs button */
-.pomodoro-prefs-btn-box {
-    spacing: 6px;
-}
-
-/* System theme variants */
-.pomodoro-status-box-themed {
-    background-color: rgba(255, 255, 255, 0.1);
-    color: inherit;
-    font-weight: bold;
-    font-size: 1.1em;
-    padding: 8px 24px;
-    border-radius: 8px;
-    text-align: center;
-}
-
-.pomodoro-control-btn-themed {
-    min-width: 80px;
-    min-height: 32px;
-    padding: 6px 12px;
-    border-radius: 8px;
-    font-weight: bold;
-    border: none;
-    background-color: rgba(255, 255, 255, 0.1);
-    color: inherit;
-}
-
-.pomodoro-control-btn-themed:hover {
-    background-color: rgba(255, 255, 255, 0.2);
-}
-
-.pomodoro-control-btn-themed:active {
-    background-color: rgba(255, 255, 255, 0.3);
+    text-align: right;
 }

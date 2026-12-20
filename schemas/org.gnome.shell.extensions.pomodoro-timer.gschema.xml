@@ -45,6 +45,11 @@
       <default>false</default>
       <summary>Enable tick sound</summary>
     </key>
+
+    <key name="tick-sound-work-only" type="b">
+      <default>false</default>
+      <summary>Play the tick sound only during work sessions</summary>
+    </key>
     
     <key name="event-sound-volume" type="d">
       <default>0.5</default>
@@ -76,6 +81,36 @@
       <default>false</default>
       <summary>Use system theme colors</summary>
       <description>Blend with GNOME theme instead of using hardcoded colors</description>
+    </key>
+
+    <key name="custom-colors-enabled" type="b">
+      <default>false</default>
+      <summary>Use custom colors</summary>
+    </key>
+
+    <key name="custom-ring-color" type="s">
+      <default>'#e74c3c'</default>
+      <summary>Custom color of the progress ring and session name</summary>
+    </key>
+
+    <key name="custom-button-background" type="s">
+      <default>'#e74c3c'</default>
+      <summary>Custom background color of the main button</summary>
+    </key>
+
+    <key name="custom-button-text" type="s">
+      <default>'#ffffff'</default>
+      <summary>Custom text color of the main button</summary>
+    </key>
+
+    <key name="magnetic-buttons" type="b">
+      <default>true</default>
+      <summary>Move buttons toward the pointer</summary>
+    </key>
+
+    <key name="icon-number-animations" type="b">
+      <default>true</default>
+      <summary>Animate the panel icon, numbers and reset arrows</summary>
     </key>
 
     <!-- Panel Display Settings -->

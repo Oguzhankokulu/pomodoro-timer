@@ -56,7 +56,6 @@ export class DataStore {
     }
 
     destroy() {
-        this.save();
         this._data = null;
     }
 }

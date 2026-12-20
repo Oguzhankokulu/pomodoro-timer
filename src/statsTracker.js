@@ -1,3 +1,7 @@
+import {toLocalDateString} from './utils.js';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 export class StatsTracker {
     constructor(dataStore) {
         this._dataStore = dataStore;
@@ -5,24 +9,14 @@ export class StatsTracker {
 
     logSession(durationSeconds, taskId) {
         const now = new Date();
+        this._dataStore.load();
         this._dataStore.getData().sessions.push({
-            date: now.toISOString().split('T')[0],
+            date: toLocalDateString(now),
             startTime: now.toTimeString().split(' ')[0],
             durationSeconds,
             taskId: taskId || null,
         });
         this._dataStore.save();
-    }
-
-    getTodayStats() {
-        const today = new Date().toISOString().split('T')[0];
-        const sessions = this._sessions().filter(s => s.date === today);
-        return {
-            pomodoroCount: sessions.length,
-            totalMinutes: Math.round(
-                sessions.reduce((sum, s) => sum + s.durationSeconds, 0) / 60
-            ),
-        };
     }
 
     getWeekStats() {
@@ -31,7 +25,7 @@ export class StatsTracker {
         for (let i = 6; i >= 0; i--) {
             const d = new Date(now);
             d.setDate(d.getDate() - i);
-            const dateStr = d.toISOString().split('T')[0];
+            const dateStr = toLocalDateString(d);
             const sessions = this._sessions().filter(s => s.date === dateStr);
             result.push({
                 date: dateStr,
@@ -54,8 +48,8 @@ export class StatsTracker {
             const weekEnd = new Date(now);
             weekEnd.setDate(weekEnd.getDate() - i * 7);
 
-            const startStr = weekStart.toISOString().split('T')[0];
-            const endStr = weekEnd.toISOString().split('T')[0];
+            const startStr = toLocalDateString(weekStart);
+            const endStr = toLocalDateString(weekEnd);
 
             const sessions = this._sessions().filter(
                 s => s.date >= startStr && s.date <= endStr
@@ -109,28 +103,23 @@ export class StatsTracker {
             if (i === 0) {
                 streak = 1;
             } else {
-                const prev = new Date(dates[i - 1]);
-                const curr = new Date(dates[i]);
-                const diff = (curr - prev) / (1000 * 60 * 60 * 24);
-                streak = diff === 1 ? streak + 1 : 1;
+                const gap = Date.parse(dates[i]) - Date.parse(dates[i - 1]);
+                streak = gap === DAY_MS ? streak + 1 : 1;
             }
             bestStreak = Math.max(bestStreak, streak);
         }
 
-        const today = new Date().toISOString().split('T')[0];
+        const today = toLocalDateString(new Date());
         const yesterday = new Date();
         yesterday.setDate(yesterday.getDate() - 1);
-        const yesterdayStr = yesterday.toISOString().split('T')[0];
+        const yesterdayStr = toLocalDateString(yesterday);
 
         if (dates.length > 0) {
             const lastDate = dates[dates.length - 1];
             if (lastDate === today || lastDate === yesterdayStr) {
                 let s = 1;
                 for (let i = dates.length - 2; i >= 0; i--) {
-                    const prev = new Date(dates[i]);
-                    const curr = new Date(dates[i + 1]);
-                    const diff = (curr - prev) / (1000 * 60 * 60 * 24);
-                    if (diff === 1)
+                    if (Date.parse(dates[i + 1]) - Date.parse(dates[i]) === DAY_MS)
                         s++;
                     else
                         break;
@@ -147,19 +136,8 @@ export class StatsTracker {
         };
     }
 
-    getEfficiency(period) {
-        const tasks = this._dataStore.getData().tasks;
-
-        let filteredTasks;
-        if (period === 'all-time') {
-            filteredTasks = tasks.filter(t => t.completedAt);
-        } else {
-            const cutoff = this._getCutoffDate(period);
-            filteredTasks = tasks.filter(
-                t => t.completedAt && t.completedAt >= cutoff
-            );
-        }
-
+    getEfficiency() {
+        const filteredTasks = this._dataStore.getData().tasks.filter(t => t.completedAt);
         if (filteredTasks.length === 0)
             return 0;
 
@@ -195,21 +173,6 @@ export class StatsTracker {
 
     _sessions() {
         return this._dataStore.getData().sessions;
-    }
-
-    _getCutoffDate(period) {
-        const now = new Date();
-        if (period === 'day')
-            return now.toISOString().split('T')[0];
-        if (period === 'week') {
-            now.setDate(now.getDate() - 7);
-            return now.toISOString().split('T')[0];
-        }
-        if (period === 'month') {
-            now.setMonth(now.getMonth() - 1);
-            return now.toISOString().split('T')[0];
-        }
-        return '1970-01-01';
     }
 
     destroy() {

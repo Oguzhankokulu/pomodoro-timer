@@ -1,5 +1,7 @@
 import {TaskDefaults} from './constants.js';
 
+// The shell and the preferences window both write this file, so every change
+// starts from what is on disk.
 export class TaskManager {
     constructor(dataStore, settings) {
         this._dataStore = dataStore;
@@ -20,12 +22,14 @@ export class TaskManager {
             pomodorosEstimated: pomodorosEstimated || TaskDefaults.DEFAULT_ESTIMATED_POMODOROS,
             repeated: !!repeated,
         };
+        this._dataStore.load();
         this._dataStore.getData().tasks.push(task);
         this._dataStore.save();
         return task;
     }
 
     completeTask(id) {
+        this._dataStore.load();
         const task = this._findTask(id);
         if (task) {
             if (task.repeated) {
@@ -41,17 +45,19 @@ export class TaskManager {
     }
 
     deleteTask(id) {
+        this._dataStore.load();
         const data = this._dataStore.getData();
         const idx = data.tasks.findIndex(t => t.id === id);
         if (idx >= 0) {
-            if (this._settings.get_string('current-task-id') === id)
-                this._settings.set_string('current-task-id', '');
             data.tasks.splice(idx, 1);
             this._dataStore.save();
+            if (this._settings.get_string('current-task-id') === id)
+                this._settings.set_string('current-task-id', '');
         }
     }
 
     updateTask(id, fields) {
+        this._dataStore.load();
         const task = this._findTask(id);
         if (task) {
             if (fields.title !== undefined)
@@ -68,6 +74,7 @@ export class TaskManager {
                 task.repeated = !!fields.repeated;
             this._dataStore.save();
         }
+        return task;
     }
 
     getActiveTasks() {
@@ -92,6 +99,7 @@ export class TaskManager {
     }
 
     incrementPomodoro(id) {
+        this._dataStore.load();
         const task = this._findTask(id);
         if (task) {
             task.pomodorosCompleted++;
