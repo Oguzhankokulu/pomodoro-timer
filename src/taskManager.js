@@ -74,6 +74,7 @@ export class TaskManager {
                 task.repeated = !!fields.repeated;
             this._dataStore.save();
         }
+        return task;
     }
 
     getActiveTasks() {

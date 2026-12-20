@@ -233,6 +233,11 @@ test('two TaskManagers with separate DataStores on the same uuid preserve each o
         assertEqual(shellManager.getActiveTasks().map(t => t.title), ['Shell task', 'Prefs edited']);
         assertEqual(prefsManager.getActiveTasks().map(t => t.title), ['Shell task', 'Prefs edited']);
         assertEqual(prefsManager.getActiveTasks()[0].pomodorosCompleted, 1);
+
+        // An edit returns what is on disk, including pomodoros the shell counted
+        shellManager.incrementPomodoro(prefsTask.id);
+        assertEqual(prefsManager.updateTask(prefsTask.id, {difficulty: 9}).pomodorosCompleted, 1);
+        assertEqual(prefsManager.updateTask('missing', {difficulty: 9}), undefined);
     } finally {
         shellManager.destroy();
         prefsManager.destroy();
