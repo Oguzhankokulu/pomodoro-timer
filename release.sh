@@ -77,6 +77,7 @@ cp -r "$EXTENSION_DIR/assets/wallpapers" "$BUILD_DIR/assets/" 2>/dev/null || tru
 # 5. Create ZIP from build directory
 echo "Creating $ZIP_FILE..."
 cd "$BUILD_DIR"
+rm -f "$ZIP_FILE"
 zip -r "$ZIP_FILE" .
 
 # 6. Cleanup
