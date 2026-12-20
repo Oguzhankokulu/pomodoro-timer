@@ -18,8 +18,8 @@ export const PomodoroTimer = GObject.registerClass(
         },
     },
     class PomodoroTimer extends GObject.Object {
-        _init(settings) {
-            super._init();
+        constructor(settings) {
+            super();
             this._settings = settings;
             this._state = TimerState.IDLE;
             this._intervalType = IntervalType.WORK;

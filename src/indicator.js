@@ -27,8 +27,8 @@ import {IdleMonitor} from './idleMonitor.js';
 const DurationAdjustMenuItem = GObject.registerClass(
     {GTypeName: 'PomodoroTimerDurationAdjustMenuItem'},
     class DurationAdjustMenuItem extends PopupMenu.PopupBaseMenuItem {
-        _init(label, settingsKey, settings, timer, defaultValue) {
-            super._init({reactive: false});
+        constructor(label, settingsKey, settings, timer, defaultValue) {
+            super({reactive: false});
             this._settingsKey = settingsKey;
             this._settings = settings;
             this._timer = timer;
@@ -191,8 +191,8 @@ const DurationAdjustMenuItem = GObject.registerClass(
 const IntervalCountMenuItem = GObject.registerClass(
     {GTypeName: 'PomodoroTimerIntervalCountMenuItem'},
     class IntervalCountMenuItem extends PopupMenu.PopupBaseMenuItem {
-        _init(settings) {
-            super._init({reactive: false});
+        constructor(settings) {
+            super({reactive: false});
             this._settings = settings;
 
             const box = new St.BoxLayout({
@@ -274,8 +274,8 @@ const IntervalCountMenuItem = GObject.registerClass(
 const AwayDialog = GObject.registerClass(
     {GTypeName: 'PomodoroTimerAwayDialog'},
     class AwayDialog extends ModalDialog.ModalDialog {
-        _init(idleDuration) {
-            super._init({destroyOnClose: true});
+        constructor(idleDuration) {
+            super({destroyOnClose: true});
 
             const mins = Math.floor(idleDuration / 60);
             const secs = idleDuration % 60;
@@ -317,8 +317,8 @@ const AwayDialog = GObject.registerClass(
 export const PomodoroIndicator = GObject.registerClass(
     {GTypeName: 'PomodoroTimerIndicator'},
     class PomodoroIndicator extends PanelMenu.Button {
-        _init(settings, extensionPath, uuid, extension) {
-            super._init(0.5, 'Pomodoro Timer');
+        constructor(settings, extensionPath, uuid, extension) {
+            super(0.5, 'Pomodoro Timer');
             this._settings = settings;
             this._extensionPath = extensionPath;
             this._uuid = uuid;
