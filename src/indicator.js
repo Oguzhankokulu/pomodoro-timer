@@ -1074,7 +1074,21 @@ export const PomodoroIndicator = GObject.registerClass(
         _createControlBtn(label, primary = false) {
             const btn = new St.Button({label, x_expand: true});
             this._styleControlBtn(btn, primary);
+            this._addPressFeedback(btn);
             return btn;
+        }
+
+        _addPressFeedback(btn) {
+            btn.set_pivot_point(0.5, 0.5);
+            btn.connect('notify::pressed', () => {
+                const scale = btn.pressed ? 0.97 : 1;
+                btn.ease({
+                    scale_x: scale,
+                    scale_y: scale,
+                    duration: 120,
+                    mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                });
+            });
         }
 
         _styleStatusLabel() {
