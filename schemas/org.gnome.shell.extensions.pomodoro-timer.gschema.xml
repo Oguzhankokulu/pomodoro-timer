@@ -78,6 +78,31 @@
       <description>Blend with GNOME theme instead of using hardcoded colors</description>
     </key>
 
+    <key name="custom-colors-enabled" type="b">
+      <default>false</default>
+      <summary>Use custom colors</summary>
+    </key>
+
+    <key name="custom-pill-background" type="s">
+      <default>'#e74c3c'</default>
+      <summary>Custom pill background color</summary>
+    </key>
+
+    <key name="custom-pill-text" type="s">
+      <default>'#ffffff'</default>
+      <summary>Custom pill text color</summary>
+    </key>
+
+    <key name="custom-button-background" type="s">
+      <default>'#e74c3c'</default>
+      <summary>Custom button background color</summary>
+    </key>
+
+    <key name="custom-button-text" type="s">
+      <default>'#ffffff'</default>
+      <summary>Custom button text color</summary>
+    </key>
+
     <!-- Panel Display Settings -->
     <key name="show-icon" type="b">
       <default>true</default>

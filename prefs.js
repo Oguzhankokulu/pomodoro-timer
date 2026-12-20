@@ -46,14 +46,63 @@ export default class PomodoroPreferences extends ExtensionPreferences {
         });
         appearancePage.add(themeGroup);
 
-        themeGroup.add(
-            this._createSwitchRow(
-                settings,
-                'use-system-theme',
-                'Use System Theme',
-                'Blend with GNOME theme colors instead of red'
-            )
+        const systemThemeRow = this._createSwitchRow(
+            settings,
+            'use-system-theme',
+            'Use System Theme',
+            'Blend with GNOME theme colors instead of red'
         );
+        themeGroup.add(systemThemeRow);
+
+        const customColorsRow = new Adw.ExpanderRow({
+            title: 'Custom Colors',
+            subtitle: 'Pick your own pill and button colors',
+            show_enable_switch: true,
+        });
+        settings.bind(
+            'custom-colors-enabled',
+            customColorsRow,
+            'enable-expansion',
+            Gio.SettingsBindFlags.DEFAULT
+        );
+        themeGroup.add(customColorsRow);
+
+        const colorRows = [
+            ['custom-pill-background', 'Pill Background'],
+            ['custom-pill-text', 'Pill Text'],
+            ['custom-button-background', 'Button Background'],
+            ['custom-button-text', 'Button Text'],
+        ].map(([key, title]) => {
+            const row = this._createColorRow(settings, key, title);
+            customColorsRow.add_row(row);
+            return [key, row];
+        });
+
+        const resetColorsRow = new Adw.ActionRow({title: 'Reset Colors'});
+        const resetColorsBtn = new Gtk.Button({
+            label: 'Reset',
+            valign: Gtk.Align.CENTER,
+            css_classes: ['flat'],
+        });
+        resetColorsBtn.connect('clicked', () => {
+            for (const [key, row] of colorRows) {
+                const rgba = new Gdk.RGBA();
+                rgba.parse(settings.get_default_value(key).unpack());
+                row.colorButton.rgba = rgba;
+                settings.reset(key);
+            }
+        });
+        resetColorsRow.add_suffix(resetColorsBtn);
+        customColorsRow.add_row(resetColorsRow);
+
+        systemThemeRow.connect('notify::active', () => {
+            if (systemThemeRow.active)
+                customColorsRow.enable_expansion = false;
+        });
+        customColorsRow.connect('notify::enable-expansion', () => {
+            if (customColorsRow.enable_expansion)
+                systemThemeRow.active = false;
+        });
 
         // Behavior Page
         const behaviorPage = new Adw.PreferencesPage({
@@ -481,6 +530,25 @@ export default class PomodoroPreferences extends ExtensionPreferences {
             subtitle,
         });
         settings.bind(key, row, 'active', Gio.SettingsBindFlags.DEFAULT);
+        return row;
+    }
+
+    _createColorRow(settings, key, title) {
+        const row = new Adw.ActionRow({title});
+        const rgba = new Gdk.RGBA();
+        rgba.parse(settings.get_string(key));
+
+        const button = new Gtk.ColorDialogButton({
+            dialog: new Gtk.ColorDialog({with_alpha: false}),
+            rgba,
+            valign: Gtk.Align.CENTER,
+        });
+        button.connect('notify::rgba', () => {
+            settings.set_string(key, button.rgba.to_string());
+        });
+
+        row.add_suffix(button);
+        row.colorButton = button;
         return row;
     }
 
