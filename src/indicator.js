@@ -22,18 +22,21 @@ import {StatsTracker} from './statsTracker.js';
 import {TaskManager} from './taskManager.js';
 import {IdleMonitor} from './idleMonitor.js';
 import {Animations} from './animations.js';
+import {ProgressRing} from './ring.js';
 
 const MAGNETIC_OFFSET = 3;
+
+// Larger jumps than a few ticks are animated
+const SWEEP_THRESHOLD = 0.02;
 
 // Duration adjustment menu item with +/- buttons and editable entry
 const DurationAdjustMenuItem = GObject.registerClass(
     {GTypeName: 'PomodoroTimerDurationAdjustMenuItem'},
     class DurationAdjustMenuItem extends PopupMenu.PopupBaseMenuItem {
-        constructor(label, settingsKey, settings, timer, defaultValue, animations) {
-            super({reactive: false});
+        constructor(label, settingsKey, settings, defaultValue, animations) {
+            super({reactive: false, style_class: 'pomodoro-menu-row'});
             this._settingsKey = settingsKey;
             this._settings = settings;
-            this._timer = timer;
             this._defaultValue = defaultValue;
             this._animations = animations;
             this._isEditing = false;
@@ -201,7 +204,7 @@ const IntervalCountMenuItem = GObject.registerClass(
     {GTypeName: 'PomodoroTimerIntervalCountMenuItem'},
     class IntervalCountMenuItem extends PopupMenu.PopupBaseMenuItem {
         constructor(settings, animations) {
-            super({reactive: false});
+            super({reactive: false, style_class: 'pomodoro-menu-row'});
             this._settings = settings;
             this._animations = animations;
 
@@ -231,7 +234,7 @@ const IntervalCountMenuItem = GObject.registerClass(
 
             this._valueLabel = new St.Label({
                 y_align: Clutter.ActorAlign.CENTER,
-                style_class: 'pomodoro-duration-value',
+                style_class: 'pomodoro-duration-value pomodoro-interval-value',
             });
             this._updateDisplay();
 
@@ -365,6 +368,7 @@ export const PomodoroIndicator = GObject.registerClass(
             this.clear_actions();
 
             this._buildMenu();
+            this._updateAccent();
             this._connectTimerSignals();
             this._connectSettingsSignals();
 
@@ -373,6 +377,7 @@ export const PomodoroIndicator = GObject.registerClass(
                 this._animations.squish(this._icon);
                 if (isOpen) {
                     this._updateMenuMode();
+                    this._updateMenuTimer();
                     this._dataStore.load();
                     this._updateTaskSection();
                 }
@@ -444,187 +449,159 @@ export const PomodoroIndicator = GObject.registerClass(
         }
 
         _buildMenu() {
-            // Status indicator
-            const statusBoxItem = new PopupMenu.PopupBaseMenuItem({
+            this.menu.box.add_style_class_name('pomodoro-menu');
+
+            // Timer
+            const timerItem = new PopupMenu.PopupBaseMenuItem({
                 reactive: false,
+                style_class: 'pomodoro-menu-row',
             });
-            const statusBox = new St.BoxLayout({
+            const timerBox = new St.Widget({
+                layout_manager: new Clutter.BinLayout(),
                 x_expand: true,
-                x_align: Clutter.ActorAlign.CENTER,
             });
-            this._statusLabel = new St.Label({text: 'Work'});
-            this._styleStatusLabel();
-            statusBox.add_child(this._statusLabel);
-            statusBoxItem.add_child(statusBox);
-            this.menu.addMenuItem(statusBoxItem);
+            this._ring = new ProgressRing({
+                x_align: Clutter.ActorAlign.CENTER,
+                y_align: Clutter.ActorAlign.CENTER,
+                x_expand: true,
+            });
+            // Fill up from empty every time the ring appears
+            this._ring.connect('notify::mapped', () => {
+                if (!this._ring.mapped)
+                    return;
 
-            // Interval counter
-            const intervalBoxItem = new PopupMenu.PopupBaseMenuItem({
+                this._ring.progress = 0;
+                this._updateMenuTimer();
+            });
+            timerBox.add_child(this._ring);
+
+            const timerText = new St.Widget({
+                layout_manager: new Clutter.BoxLayout({
+                    orientation: Clutter.Orientation.VERTICAL,
+                }),
+                x_align: Clutter.ActorAlign.CENTER,
+                y_align: Clutter.ActorAlign.CENTER,
+                x_expand: true,
+                y_expand: true,
+            });
+            this._sessionLabel = new St.Label({
+                text: 'Work',
+                x_align: Clutter.ActorAlign.CENTER,
+                style_class: 'pomodoro-session-label',
+            });
+            this._timeLabel = new St.Label({
+                x_align: Clutter.ActorAlign.CENTER,
+                style_class: 'pomodoro-time-label',
+            });
+            this._countLabel = new St.Label({
+                x_align: Clutter.ActorAlign.CENTER,
+                style_class: 'pomodoro-count-label',
+            });
+            timerText.add_child(this._sessionLabel);
+            timerText.add_child(this._timeLabel);
+            timerText.add_child(this._countLabel);
+            timerBox.add_child(timerText);
+            timerItem.add_child(timerBox);
+            this.menu.addMenuItem(timerItem);
+
+            // Controls
+            const controlsItem = new PopupMenu.PopupBaseMenuItem({
                 reactive: false,
+                style_class: 'pomodoro-menu-row',
             });
-            const intervalBox = new St.BoxLayout({
-                x_expand: true,
-                x_align: Clutter.ActorAlign.CENTER,
-            });
-            this._intervalCountLabel = new St.Label({
-                text: 'Pomodoro 1/4',
-                style_class: 'pomodoro-interval-label',
-            });
-            intervalBox.add_child(this._intervalCountLabel);
-            intervalBoxItem.add_child(intervalBox);
-            this.menu.addMenuItem(intervalBoxItem);
-
-            this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-
-            // Control buttons
-            this._controlsSection = new PopupMenu.PopupMenuSection();
-            this.menu.addMenuItem(this._controlsSection);
-
-            // Row 1: Start/Pause + Skip
-            const row1Item = new PopupMenu.PopupBaseMenuItem({reactive: false});
-            const row1Box = new St.BoxLayout({
+            const controlsBox = new St.BoxLayout({
                 style_class: 'pomodoro-button-row',
                 x_expand: true,
             });
 
-            this._startPauseBtn = this._createControlBtn('Start', true);
+            this._resetBtn = this._createBtn('icon', {
+                child: new St.Icon({icon_name: 'view-refresh-symbolic', icon_size: 16}),
+                accessible_name: 'Reset',
+            });
+            this._resetBtn.connect('clicked', () => {
+                this._timer.reset();
+                this._animations.spin(this._resetBtn.child);
+            });
+
+            this._startPauseBtn = this._createBtn('primary', {
+                label: 'Start',
+                x_expand: true,
+            });
             this._startPauseBtn.connect('clicked', () => {
                 this._onStartPauseClicked();
             });
+            this._startPauseBtn.connect('style-changed', () => this._updateAccent());
 
-            this._skipBtn = this._createControlBtn('Skip');
+            this._skipBtn = this._createBtn('icon', {
+                child: new St.Icon({icon_name: 'media-skip-forward-symbolic', icon_size: 16}),
+                accessible_name: 'Skip',
+            });
             this._skipBtn.connect('clicked', () => {
                 this._timer.skip();
             });
 
-            row1Box.add_child(this._startPauseBtn);
-            row1Box.add_child(this._skipBtn);
-            row1Item.add_child(row1Box);
-            this._controlsSection.addMenuItem(row1Item);
+            controlsBox.add_child(this._resetBtn);
+            controlsBox.add_child(this._startPauseBtn);
+            controlsBox.add_child(this._skipBtn);
+            controlsItem.add_child(controlsBox);
+            this.menu.addMenuItem(controlsItem);
 
-            // Row 2: Reset + Reset All
-            const row2Item = new PopupMenu.PopupBaseMenuItem({reactive: false});
-            const row2Box = new St.BoxLayout({
-                style_class: 'pomodoro-button-row',
+            const fullResetItem = new PopupMenu.PopupBaseMenuItem({
+                reactive: false,
+                style_class: 'pomodoro-menu-row',
+            });
+            this._fullResetBtn = this._createBtn('flat', {
+                label: 'Reset All',
                 x_expand: true,
+                x_align: Clutter.ActorAlign.CENTER,
             });
-
-            this._resetBtn = this._createControlBtn('Reset');
-            this._resetBtn.connect('clicked', () => {
-                this._timer.reset();
-            });
-
-            this._fullResetBtn = this._createControlBtn('Reset All');
-            this._fullResetBtn.connect('clicked', () => {
-                this._sessionStarted = false;
-                this._settings.set_boolean('session-started', false);
-                this._timer.fullReset();
-            });
-
-            row2Box.add_child(this._resetBtn);
-            row2Box.add_child(this._fullResetBtn);
-            row2Item.add_child(row2Box);
-            this._controlsSection.addMenuItem(row2Item);
-
-            this._resetControls = row2Item;
-            this._compactMoreItem = new PopupMenu.PopupSubMenuMenuItem('More');
-            const compactResetItem = new PopupMenu.PopupMenuItem('Reset');
-            compactResetItem.connect('activate', () => this._timer.reset());
-            this._compactMoreItem.menu.addMenuItem(compactResetItem);
-            const compactResetAllItem = new PopupMenu.PopupMenuItem('Reset All');
-            compactResetAllItem.connect('activate', () => this.resetAll());
-            this._compactMoreItem.menu.addMenuItem(compactResetAllItem);
-            this._controlsSection.addMenuItem(this._compactMoreItem);
-
-            this._durationsSeparator = new PopupMenu.PopupSeparatorMenuItem();
-            this.menu.addMenuItem(this._durationsSeparator);
-
-            // Duration adjustments
-            this._durationsSection = new PopupMenu.PopupMenuSection();
-            this.menu.addMenuItem(this._durationsSection);
-
-            this._workDurationItem = new DurationAdjustMenuItem(
-                'Work:',
-                'work-duration',
-                this._settings,
-                this._timer,
-                1500,
-                this._animations
-            );
-            this._durationsSection.addMenuItem(this._workDurationItem);
-
-            this._shortBreakDurationItem = new DurationAdjustMenuItem(
-                'Short Break:',
-                'short-break-duration',
-                this._settings,
-                this._timer,
-                300,
-                this._animations
-            );
-            this._durationsSection.addMenuItem(this._shortBreakDurationItem);
-
-            this._longBreakDurationItem = new DurationAdjustMenuItem(
-                'Long Break:',
-                'long-break-duration',
-                this._settings,
-                this._timer,
-                900,
-                this._animations
-            );
-            this._durationsSection.addMenuItem(this._longBreakDurationItem);
-
-            this._intervalsPerSetItem = new IntervalCountMenuItem(this._settings, this._animations);
-            this._durationsSection.addMenuItem(this._intervalsPerSetItem);
-
-            this._taskSeparator = new PopupMenu.PopupSeparatorMenuItem();
-            this.menu.addMenuItem(this._taskSeparator);
+            this._fullResetBtn.connect('clicked', () => this.resetAll());
+            fullResetItem.add_child(this._fullResetBtn);
+            this.menu.addMenuItem(fullResetItem);
 
             // Current task section
+            this._taskSeparator = new PopupMenu.PopupSeparatorMenuItem();
+            this.menu.addMenuItem(this._taskSeparator);
             this._taskSection = new PopupMenu.PopupMenuSection();
             this.menu.addMenuItem(this._taskSection);
             this._buildTaskSection();
 
-            this._prefsSeparator = new PopupMenu.PopupSeparatorMenuItem();
-            this.menu.addMenuItem(this._prefsSeparator);
+            this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 
-            // Prefs button
-            const prefsItem = new PopupMenu.PopupBaseMenuItem({reactive: false});
-            this._prefsBtn = this._createControlBtn('Settings / Stats / Tasks');
-            this._prefsBtn.connect('clicked', () => {
-                this.menu.close();
-                this._extension.openPreferences();
-            });
-            prefsItem.add_child(this._prefsBtn);
-            this.menu.addMenuItem(prefsItem);
-            this._prefsItem = prefsItem;
+            // Duration adjustments
+            this._lengthsItem = new PopupMenu.PopupSubMenuMenuItem('Session Lengths');
+            for (const [label, key, defaultValue] of [
+                ['Work:', 'work-duration', 1500],
+                ['Short Break:', 'short-break-duration', 300],
+                ['Long Break:', 'long-break-duration', 900],
+            ]) {
+                this._lengthsItem.menu.addMenuItem(new DurationAdjustMenuItem(
+                    label, key, this._settings, defaultValue, this._animations
+                ));
+            }
+            this._lengthsItem.menu.addMenuItem(
+                new IntervalCountMenuItem(this._settings, this._animations)
+            );
+            this.menu.addMenuItem(this._lengthsItem);
 
-            this._compactSettingsItem = new PopupMenu.PopupMenuItem('Settings');
-            this._compactSettingsItem.connect('activate', () => {
-                this._extension.openPreferences();
-            });
-            this.menu.addMenuItem(this._compactSettingsItem);
+            const settingsItem = new PopupMenu.PopupImageMenuItem(
+                'Settings and Stats', 'emblem-system-symbolic'
+            );
+            settingsItem.connect('activate', () => this._extension.openPreferences());
+            this.menu.addMenuItem(settingsItem);
+
             this._updateMenuMode();
         }
 
         _updateMenuMode() {
             const compact = this._settings.get_boolean('compact-menu');
-            const setVisible = (item, visible) => {
-                (item.actor ?? item).visible = visible;
-            };
+            if (compact)
+                this._lengthsItem.menu.close();
 
-            if (!compact)
-                this._compactMoreItem.menu.close();
-
-            setVisible(this._resetControls, !compact);
-            setVisible(this._compactMoreItem, compact);
-            setVisible(this._durationsSeparator, !compact);
-            setVisible(this._durationsSection, !compact);
-            setVisible(this._taskSeparator, !compact);
-            setVisible(this._taskSection, !compact);
-            setVisible(this._prefsSeparator, !compact);
-            setVisible(this._prefsItem, !compact);
-            setVisible(this._compactSettingsItem, compact);
-            this._updateIntervalLabel();
+            this._ring.visible = !compact;
+            this._taskSeparator.visible = !compact;
+            this._taskSection.actor.visible = !compact;
+            this._lengthsItem.visible = !compact;
         }
 
         _buildTaskSection() {
@@ -634,16 +611,25 @@ export const PomodoroIndicator = GObject.registerClass(
 
             if (currentTask) {
                 // Task info row
-                const taskInfoItem = new PopupMenu.PopupBaseMenuItem({reactive: false});
+                const taskInfoItem = new PopupMenu.PopupBaseMenuItem({
+                    reactive: false,
+                    style_class: 'pomodoro-menu-row',
+                });
                 const taskInfoBox = new St.BoxLayout({
                     x_expand: true,
                     style_class: 'pomodoro-task-indicator',
                 });
 
-                taskInfoBox.add_child(new St.Icon({
-                    icon_name: 'emblem-documents-symbolic',
-                    icon_size: 14,
-                }));
+                const completeBtn = this._createBtn('check', {
+                    child: new St.Icon({icon_name: 'object-select-symbolic', icon_size: 12}),
+                    accessible_name: 'Complete Task',
+                    y_align: Clutter.ActorAlign.CENTER,
+                });
+                completeBtn.connect('clicked', () => {
+                    this._taskManager.completeTask(currentTask.id);
+                    this._updateTaskSection();
+                });
+                taskInfoBox.add_child(completeBtn);
 
                 const titleLabel = new St.Label({
                     text: currentTask.title,
@@ -662,29 +648,12 @@ export const PomodoroIndicator = GObject.registerClass(
 
                 taskInfoItem.add_child(taskInfoBox);
                 this._taskSection.addMenuItem(taskInfoItem);
-
-                // Task action buttons
-                const taskActionsItem = new PopupMenu.PopupBaseMenuItem({reactive: false});
-                const taskActionsBox = new St.BoxLayout({
-                    style_class: 'pomodoro-button-row',
-                    x_expand: true,
-                });
-
-                const completeBtn = this._createControlBtn('✓ Complete', true);
-                completeBtn.connect('clicked', () => {
-                    this._taskManager.completeTask(currentTask.id);
-                    this._updateTaskSection();
-                });
-
-                taskActionsBox.add_child(completeBtn);
-                taskActionsItem.add_child(taskActionsBox);
-                this._taskSection.addMenuItem(taskActionsItem);
             }
 
             // Change/select task submenu
             const activeTasks = this._taskManager.getActiveTasks();
             if (activeTasks.length > 0) {
-                const changeLabel = currentTask ? '↻ Change Task' : 'Select Task';
+                const changeLabel = currentTask ? 'Change Task' : 'Select Task';
                 const changeItem = new PopupMenu.PopupSubMenuMenuItem(changeLabel);
                 const currentId = currentTask ? currentTask.id : '';
 
@@ -738,7 +707,7 @@ export const PomodoroIndicator = GObject.registerClass(
             this._timerSignals.push(
                 this._timer.connect('tick', (timer, remaining) => {
                     this._timerLabel.text = formatTime(remaining);
-                    this._updateIntervalLabel();
+                    this._updateMenuTimer();
                 })
             );
 
@@ -838,6 +807,9 @@ export const PomodoroIndicator = GObject.registerClass(
                 this._settings.connect('changed::show-timer-always', updateUI)
             );
             this._settingsSignals.push(
+                this._settings.connect('changed::intervals-per-set', () => this._updateMenuTimer())
+            );
+            this._settingsSignals.push(
                 this._settings.connect('changed::compact-menu', () => this._updateMenuMode())
             );
             this._settingsSignals.push(
@@ -858,8 +830,7 @@ export const PomodoroIndicator = GObject.registerClass(
             };
             for (const key of [
                 'custom-colors-enabled',
-                'custom-pill-background',
-                'custom-pill-text',
+                'custom-ring-color',
                 'custom-button-background',
                 'custom-button-text',
             ]) {
@@ -1009,10 +980,10 @@ export const PomodoroIndicator = GObject.registerClass(
 
             this._timerLabel.text = formatTime(this._timer.remainingTime);
 
-            const statusText = getIntervalDisplayName(intervalType);
-            if (this._statusLabel.text !== statusText) {
-                this._statusLabel.text = statusText;
-                this._animations.pop(this._statusLabel);
+            const sessionName = getIntervalDisplayName(intervalType);
+            if (this._sessionLabel.text !== sessionName) {
+                this._sessionLabel.text = sessionName;
+                this._animations.pop(this._sessionLabel);
             }
 
             // Panel visibility based on settings and session state
@@ -1022,7 +993,7 @@ export const PomodoroIndicator = GObject.registerClass(
             this._icon.visible = showIcon;
             this._timerLabel.visible = showTimerAlways || this._sessionStarted;
 
-            this._updateIntervalLabel();
+            this._updateMenuTimer();
 
             let startPauseText;
             switch (state) {
@@ -1044,20 +1015,26 @@ export const PomodoroIndicator = GObject.registerClass(
             this._updateIconStyle();
         }
 
-        _updateIntervalLabel() {
-            const intervalType = this._timer.intervalType;
-            const completed = this._timer.completedWorkIntervals;
-            const total = this._timer.intervalsPerSet;
-
-            if (this._settings.get_boolean('compact-menu')) {
-                this._intervalCountLabel.text = formatTime(this._timer.remainingTime);
+        _updateMenuTimer() {
+            if (!this.menu.isOpen)
                 return;
-            }
 
-            if (intervalType === IntervalType.WORK)
-                this._intervalCountLabel.text = `Pomodoro ${completed + 1}/${total} | ${formatTime(this._timer.remainingTime)}`;
+            const remaining = this._timer.remainingTime;
+            this._timeLabel.text = formatTime(remaining);
+
+            const total = this._timer.intervalsPerSet;
+            let current = this._timer.completedWorkIntervals;
+            if (this._timer.intervalType === IntervalType.WORK)
+                current++;
+            else if (this._timer.intervalType === IntervalType.LONG_BREAK)
+                current = total;
+            this._countLabel.text = `${current} of ${total}`;
+
+            const progress = Math.max(0, 1 - remaining / this._timer.duration);
+            if (Math.abs(progress - this._ring.progress) > SWEEP_THRESHOLD)
+                this._animations.sweep(this._ring, progress);
             else
-                this._intervalCountLabel.text = `Pomodoro ${completed}/${total} | ${formatTime(this._timer.remainingTime)}`;
+                this._ring.progress = progress;
         }
 
         _updateIconStyle() {
@@ -1086,33 +1063,35 @@ export const PomodoroIndicator = GObject.registerClass(
                 this._icon.add_style_class_name('pomodoro-break');
         }
 
-        _controlBtnClass(primary = false) {
-            if (this._useCustomColors)
-                return 'pomodoro-control-btn pomodoro-control-btn-custom';
-            if (!this._useSystemTheme)
-                return 'pomodoro-control-btn';
-            return primary
-                ? 'button default pomodoro-control-btn-themed'
-                : 'button pomodoro-control-btn-themed';
+        _btnClass(kind) {
+            const themed = this._useSystemTheme && !this._useCustomColors;
+            switch (kind) {
+            case 'primary':
+                return themed ? 'button default pomodoro-primary-btn-themed' : 'pomodoro-primary-btn';
+            case 'icon':
+                return `pomodoro-icon-btn ${themed ? 'button' : 'pomodoro-neutral-btn'}`;
+            case 'check':
+                return 'pomodoro-check-btn';
+            default:
+                return 'pomodoro-flat-btn';
+            }
         }
 
-        _customStyle(bgKey, fgKey) {
-            const bg = this._settings.get_string(bgKey);
-            const fg = this._settings.get_string(fgKey);
-            return `background-color: ${bg}; color: ${fg};`;
+        _styleBtn(btn, kind) {
+            btn.style_class = this._btnClass(kind);
+            if (kind === 'primary' && this._useCustomColors) {
+                const background = this._settings.get_string('custom-button-background');
+                const text = this._settings.get_string('custom-button-text');
+                btn.add_style_class_name('pomodoro-primary-btn-custom');
+                btn.set_style(`background-color: ${background}; color: ${text};`);
+            } else {
+                btn.set_style(null);
+            }
         }
 
-        _styleControlBtn(btn, primary = false) {
-            btn.style_class = this._controlBtnClass(primary);
-            const style = this._useCustomColors
-                ? this._customStyle('custom-button-background', 'custom-button-text')
-                : null;
-            btn.set_style(style);
-        }
-
-        _createControlBtn(label, primary = false) {
-            const btn = new St.Button({label, x_expand: true});
-            this._styleControlBtn(btn, primary);
+        _createBtn(kind, params) {
+            const btn = new St.Button(params);
+            this._styleBtn(btn, kind);
             this._addPressFeedback(btn);
             this._addMagneticLabel(btn);
             return btn;
@@ -1154,30 +1133,31 @@ export const PomodoroIndicator = GObject.registerClass(
             });
         }
 
-        _styleStatusLabel() {
+        _updateAccent() {
+            let color = null;
             if (this._useCustomColors) {
-                this._statusLabel.style_class = 'pomodoro-status-box';
-                this._statusLabel.set_style(
-                    this._customStyle('custom-pill-background', 'custom-pill-text')
-                );
-            } else {
-                this._statusLabel.style_class = this._useSystemTheme
-                    ? 'pomodoro-status-box-themed' : 'pomodoro-status-box';
-                this._statusLabel.set_style(null);
+                color = this._settings.get_string('custom-ring-color');
+            } else if (this._useSystemTheme) {
+                // Match the theme's default button, ignoring its hover shades
+                const btn = this._startPauseBtn;
+                if (!btn.mapped || btn.hover || btn.pressed)
+                    return;
+                const node = btn.get_theme_node();
+                const background = node.get_background_color();
+                const {red, green, blue} = background.alpha > 0
+                    ? background : node.get_foreground_color();
+                color = `rgb(${red}, ${green}, ${blue})`;
             }
+
+            this._ring.set_style(color ? `-ring-color: ${color};` : null);
+            this._sessionLabel.set_style(color ? `color: ${color};` : null);
         }
 
         _applyTheme() {
-            this._styleStatusLabel();
-
-            this._styleControlBtn(this._startPauseBtn, true);
-            const buttons = [
-                this._skipBtn, this._resetBtn, this._fullResetBtn, this._prefsBtn,
-            ];
-            for (const btn of buttons)
-                this._styleControlBtn(btn);
-
-            this._updateTaskSection();
+            this._styleBtn(this._startPauseBtn, 'primary');
+            this._styleBtn(this._resetBtn, 'icon');
+            this._styleBtn(this._skipBtn, 'icon');
+            this._updateAccent();
         }
 
         destroy() {

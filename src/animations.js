@@ -64,6 +64,18 @@ export class Animations {
         });
     }
 
+    sweep(ring, progress) {
+        if (!this.enabled) {
+            ring.progress = progress;
+            return;
+        }
+
+        ring.ease_property('progress', progress, {
+            duration: 400,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        });
+    }
+
     pop(actor) {
         this._settle(actor, 0.9, 0.9);
     }

@@ -56,7 +56,7 @@ export default class PomodoroPreferences extends ExtensionPreferences {
 
         const customColorsRow = new Adw.ExpanderRow({
             title: 'Custom Colors',
-            subtitle: 'Pick your own pill and button colors',
+            subtitle: 'Pick your own ring and button colors',
             show_enable_switch: true,
         });
         settings.bind(
@@ -68,10 +68,9 @@ export default class PomodoroPreferences extends ExtensionPreferences {
         themeGroup.add(customColorsRow);
 
         const colorRows = [
-            ['custom-pill-background', 'Pill Background'],
-            ['custom-pill-text', 'Pill Text'],
-            ['custom-button-background', 'Button Background'],
-            ['custom-button-text', 'Button Text'],
+            ['custom-ring-color', 'Ring'],
+            ['custom-button-background', 'Main Button'],
+            ['custom-button-text', 'Main Button Text'],
         ].map(([key, title]) => {
             const row = this._createColorRow(settings, key, title);
             customColorsRow.add_row(row);
@@ -116,7 +115,7 @@ export default class PomodoroPreferences extends ExtensionPreferences {
                 settings,
                 'text-follows-pointer',
                 'Text Follows Pointer',
-                'Button text leans toward the pointer'
+                'Button text and icons lean toward the pointer'
             )
         );
 
