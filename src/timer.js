@@ -267,6 +267,10 @@ export const PomodoroTimer = GObject.registerClass(
             return this._remainingTime;
         }
 
+        get duration() {
+            return this._getDuration(this._intervalType);
+        }
+
         get completedWorkIntervals() {
             return this._completedWorkIntervals;
         }

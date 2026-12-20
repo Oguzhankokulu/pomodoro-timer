@@ -88,24 +88,19 @@
       <summary>Use custom colors</summary>
     </key>
 
-    <key name="custom-pill-background" type="s">
+    <key name="custom-ring-color" type="s">
       <default>'#e74c3c'</default>
-      <summary>Custom pill background color</summary>
-    </key>
-
-    <key name="custom-pill-text" type="s">
-      <default>'#ffffff'</default>
-      <summary>Custom pill text color</summary>
+      <summary>Custom color of the progress ring and session name</summary>
     </key>
 
     <key name="custom-button-background" type="s">
       <default>'#e74c3c'</default>
-      <summary>Custom button background color</summary>
+      <summary>Custom background color of the main button</summary>
     </key>
 
     <key name="custom-button-text" type="s">
       <default>'#ffffff'</default>
-      <summary>Custom button text color</summary>
+      <summary>Custom text color of the main button</summary>
     </key>
 
     <key name="text-follows-pointer" type="b">

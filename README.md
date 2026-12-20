@@ -214,9 +214,9 @@ gnome-extensions prefs pomodoro-timer@Oguzhankokulu.github.com
 ```
 
 Enable **Compact Menu** on the Appearance page to show only the current interval,
-remaining time, Start/Pause, Skip, More, and Settings in the panel dropdown.
-More contains Reset and Reset All. Session lengths and interval count can be
-changed on the Behavior page; task management is on the Tasks page.
+remaining time, the timer controls, and Settings in the panel dropdown.
+Session lengths and interval count can be changed on the Behavior page; task
+management is on the Tasks page.
 
 <br>
 

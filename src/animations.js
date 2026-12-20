@@ -1,5 +1,6 @@
 // One-shot animations for the panel icon and menu
 import Clutter from 'gi://Clutter';
+import St from 'gi://St';
 
 const HOP_OFFSET = 4;
 const SHAKE_OFFSET = 6;
@@ -10,7 +11,8 @@ export class Animations {
     }
 
     get enabled() {
-        return this._settings.get_boolean('icon-number-animations');
+        return St.Settings.get().enable_animations &&
+            this._settings.get_boolean('icon-number-animations');
     }
 
     hop(actor, direction) {
@@ -61,6 +63,33 @@ export class Animations {
             translation_y: 0,
             duration: 180,
             mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        });
+    }
+
+    sweep(ring, progress) {
+        if (!this.enabled) {
+            ring.remove_transition('progress');
+            ring.progress = progress;
+            return;
+        }
+
+        ring.ease_property('progress', progress, {
+            duration: 400,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        });
+    }
+
+    // Keeps the ring moving until the next tick
+    glide(ring, progress, nextProgress) {
+        if (!this.enabled) {
+            ring.remove_transition('progress');
+            ring.progress = progress;
+            return;
+        }
+
+        ring.ease_property('progress', nextProgress, {
+            duration: 1000,
+            mode: Clutter.AnimationMode.LINEAR,
         });
     }
 

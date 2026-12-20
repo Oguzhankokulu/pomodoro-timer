@@ -48,6 +48,7 @@ cp "$EXTENSION_DIR/stylesheet.css" "$BUILD_DIR/"
 cp "$EXTENSION_DIR/src/extension.js" "$BUILD_DIR/"
 cp "$EXTENSION_DIR/src/indicator.js" "$BUILD_DIR/"
 cp "$EXTENSION_DIR/src/animations.js" "$BUILD_DIR/"
+cp "$EXTENSION_DIR/src/ring.js" "$BUILD_DIR/"
 cp "$EXTENSION_DIR/src/timer.js" "$BUILD_DIR/"
 cp "$EXTENSION_DIR/src/sound.js" "$BUILD_DIR/"
 cp "$EXTENSION_DIR/src/constants.js" "$BUILD_DIR/"
@@ -76,6 +77,7 @@ cp -r "$EXTENSION_DIR/assets/wallpapers" "$BUILD_DIR/assets/" 2>/dev/null || tru
 # 5. Create ZIP from build directory
 echo "Creating $ZIP_FILE..."
 cd "$BUILD_DIR"
+rm -f "$ZIP_FILE"
 zip -r "$ZIP_FILE" .
 
 # 6. Cleanup
