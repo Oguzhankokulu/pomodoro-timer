@@ -36,53 +36,8 @@ export function createAboutPage(window, metadata, dir) {
     });
     page.add(donateGroup);
 
-    const bmcUrl = 'https://buymeacoffee.com/oguzhankokl';
-
-    const bmcBtnRow = new Adw.ActionRow({activatable: false});
-    const bmcBtn = new Gtk.Button({
-        halign: Gtk.Align.CENTER,
-        hexpand: true,
-    });
-    bmcBtn.add_css_class('bmc-button');
-
-    const bmcBox = new Gtk.Box({
-        orientation: Gtk.Orientation.HORIZONTAL,
-        spacing: 10,
-        halign: Gtk.Align.CENTER,
-    });
-    bmcBox.append(new Gtk.Label({label: '☕'}));
-    bmcBox.append(new Gtk.Label({label: 'Buy me a coffee'}));
-    bmcBtn.set_child(bmcBox);
-
-    const cssProvider = new Gtk.CssProvider();
-    cssProvider.load_from_string(`
-        button.bmc-button {
-            background: #FF5F5F;
-            color: #ffffff;
-            font-family: Inter, sans-serif;
-            font-weight: bold;
-            font-size: 18px;
-            padding: 16px 48px;
-            border-radius: 14px;
-            border-width: 0;
-            border-style: none;
-            min-height: 44px;
-        }
-        button.bmc-button:hover {
-            background: #e04545;
-        }
-    `);
-    Gtk.StyleContext.add_provider_for_display(
-        Gdk.Display.get_default(),
-        cssProvider,
-        Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
-    );
-
-    bmcBtn.connect('clicked', () => {
-        new Gtk.UriLauncher({uri: bmcUrl}).launch(window, null, null);
-    });
-    bmcBtnRow.set_child(bmcBtn);
-    donateGroup.add(bmcBtnRow);
+    loadStyles();
+    donateGroup.add(createSupportCard(window));
 
     // QR code
     const qrGroup = new Adw.PreferencesGroup({
@@ -103,6 +58,106 @@ export function createAboutPage(window, metadata, dir) {
     qrGroup.add(qrRow);
 
     return page;
+}
+
+/**
+ *
+ * @param {Adw.PreferencesWindow} window
+ */
+function createSupportCard(window) {
+    const bmcUrl = 'https://buymeacoffee.com/oguzhankokl';
+
+    const box = new Gtk.Box({
+        spacing: 18,
+        margin_top: 18,
+        margin_bottom: 18,
+        margin_start: 18,
+        margin_end: 18,
+    });
+
+    const iconBox = new Adw.Bin({
+        valign: Gtk.Align.CENTER,
+        css_classes: ['bmc-icon'],
+        child: new Gtk.Image({
+            icon_name: 'pomodoro-coffee-symbolic',
+            pixel_size: 32,
+            halign: Gtk.Align.CENTER,
+            valign: Gtk.Align.CENTER,
+        }),
+    });
+    box.append(iconBox);
+
+    const column = new Gtk.Box({
+        orientation: Gtk.Orientation.VERTICAL,
+        spacing: 2,
+        hexpand: true,
+        valign: Gtk.Align.CENTER,
+    });
+    box.append(column);
+
+    column.append(new Gtk.Label({
+        label: 'Enjoying Pomodoro Timer?',
+        xalign: 0,
+        wrap: true,
+        css_classes: ['title-4'],
+    }));
+    column.append(new Gtk.Label({
+        label: 'A coffee keeps it free and growing',
+        xalign: 0,
+        wrap: true,
+        css_classes: ['dim-label', 'caption'],
+    }));
+
+    const bmcBtn = new Gtk.Button({
+        label: 'Buy Me a Coffee',
+        halign: Gtk.Align.START,
+        margin_top: 8,
+        tooltip_text: bmcUrl.replace('https://', ''),
+        css_classes: ['bmc-button'],
+    });
+    bmcBtn.connect('clicked', () => {
+        new Gtk.UriLauncher({uri: bmcUrl}).launch(window, null, null);
+    });
+    column.append(bmcBtn);
+
+    return new Adw.PreferencesRow({activatable: false, child: box});
+}
+
+/**
+ *
+ */
+function loadStyles() {
+    const cssProvider = new Gtk.CssProvider();
+    cssProvider.load_from_string(`
+        .bmc-icon {
+            min-width: 64px;
+            min-height: 64px;
+            border-radius: 999px;
+            background: alpha(#e74c3c, 0.15);
+            color: #e74c3c;
+        }
+        button.bmc-button {
+            border-radius: 999px;
+            padding: 6px 20px;
+            font-weight: bold;
+            color: #ffffff;
+            background-color: #e74c3c;
+            background-image: none;
+            border: none;
+            transition: background-color 150ms ease;
+        }
+        button.bmc-button:hover {
+            background-color: #ec7063;
+        }
+        button.bmc-button:active {
+            background-color: #c0392b;
+        }
+    `);
+    Gtk.StyleContext.add_provider_for_display(
+        Gdk.Display.get_default(),
+        cssProvider,
+        Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+    );
 }
 
 /**
