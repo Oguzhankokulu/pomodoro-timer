@@ -468,7 +468,7 @@ export const PomodoroIndicator = GObject.registerClass(
 
             this._startPauseBtn = new St.Button({
                 label: 'Start',
-                style_class: this._themedBtnClass('pomodoro-btn-primary'),
+                style_class: this._controlBtnClass(true),
                 x_expand: true,
             });
             this._startPauseBtn.connect('clicked', () => {
@@ -477,7 +477,7 @@ export const PomodoroIndicator = GObject.registerClass(
 
             this._skipBtn = new St.Button({
                 label: 'Skip',
-                style_class: this._themedBtnClass('pomodoro-btn-secondary'),
+                style_class: this._controlBtnClass(),
                 x_expand: true,
             });
             this._skipBtn.connect('clicked', () => {
@@ -498,7 +498,7 @@ export const PomodoroIndicator = GObject.registerClass(
 
             this._resetBtn = new St.Button({
                 label: 'Reset',
-                style_class: this._themedBtnClass('pomodoro-btn-warning'),
+                style_class: this._controlBtnClass(),
                 x_expand: true,
             });
             this._resetBtn.connect('clicked', () => {
@@ -507,7 +507,7 @@ export const PomodoroIndicator = GObject.registerClass(
 
             this._fullResetBtn = new St.Button({
                 label: 'Reset All',
-                style_class: this._themedBtnClass('pomodoro-btn-danger'),
+                style_class: this._controlBtnClass(),
                 x_expand: true,
             });
             this._fullResetBtn.connect('clicked', () => {
@@ -583,7 +583,7 @@ export const PomodoroIndicator = GObject.registerClass(
             const prefsItem = new PopupMenu.PopupBaseMenuItem({reactive: false});
             this._prefsBtn = new St.Button({
                 label: 'Settings / Stats / Tasks',
-                style_class: this._themedBtnClass('pomodoro-btn-secondary'),
+                style_class: this._controlBtnClass(),
                 x_expand: true,
             });
             this._prefsBtn.connect('clicked', () => {
@@ -639,7 +639,6 @@ export const PomodoroIndicator = GObject.registerClass(
                 taskInfoBox.add_child(new St.Icon({
                     icon_name: 'emblem-documents-symbolic',
                     icon_size: 14,
-                    style_class: 'pomodoro-task-icon',
                 }));
 
                 const titleLabel = new St.Label({
@@ -669,7 +668,7 @@ export const PomodoroIndicator = GObject.registerClass(
 
                 const completeBtn = new St.Button({
                     label: '✓ Complete',
-                    style_class: this._themedBtnClass('pomodoro-btn-primary'),
+                    style_class: this._controlBtnClass(true),
                     x_expand: true,
                 });
                 completeBtn.connect('clicked', () => {
@@ -1059,26 +1058,26 @@ export const PomodoroIndicator = GObject.registerClass(
                 this._icon.add_style_class_name('pomodoro-break');
         }
 
-        _themedBtnClass(modifier) {
-            if (this._useSystemTheme)
-                return `pomodoro-control-btn-themed ${modifier}`;
-            return `pomodoro-control-btn ${modifier}`;
+        _controlBtnClass(primary = false) {
+            if (!this._useSystemTheme)
+                return 'pomodoro-control-btn';
+            return primary
+                ? 'button default pomodoro-control-btn-themed'
+                : 'button pomodoro-control-btn-themed';
         }
 
         _applyTheme() {
             this._statusLabel.style_class = this._useSystemTheme
                 ? 'pomodoro-status-box-themed' : 'pomodoro-status-box';
 
+            this._startPauseBtn.style_class = this._controlBtnClass(true);
             const buttons = [
-                this._startPauseBtn, this._skipBtn,
-                this._resetBtn, this._fullResetBtn, this._prefsBtn,
+                this._skipBtn, this._resetBtn, this._fullResetBtn, this._prefsBtn,
             ];
-            const btnBase = this._useSystemTheme
-                ? 'pomodoro-control-btn-themed' : 'pomodoro-control-btn';
-            for (const btn of buttons) {
-                btn.style_class = btn.style_class
-                  .replace(/pomodoro-control-btn(-themed)?/, btnBase);
-            }
+            for (const btn of buttons)
+                btn.style_class = this._controlBtnClass();
+
+            this._updateTaskSection();
         }
 
         destroy() {
