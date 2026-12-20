@@ -1,3 +1,5 @@
+import {toLocalDateString} from './utils.js';
+
 export class StatsTracker {
     constructor(dataStore) {
         this._dataStore = dataStore;
@@ -5,8 +7,9 @@ export class StatsTracker {
 
     logSession(durationSeconds, taskId) {
         const now = new Date();
+        this._dataStore.load();
         this._dataStore.getData().sessions.push({
-            date: now.toISOString().split('T')[0],
+            date: toLocalDateString(now),
             startTime: now.toTimeString().split(' ')[0],
             durationSeconds,
             taskId: taskId || null,
@@ -15,7 +18,7 @@ export class StatsTracker {
     }
 
     getTodayStats() {
-        const today = new Date().toISOString().split('T')[0];
+        const today = toLocalDateString(new Date());
         const sessions = this._sessions().filter(s => s.date === today);
         return {
             pomodoroCount: sessions.length,
@@ -31,7 +34,7 @@ export class StatsTracker {
         for (let i = 6; i >= 0; i--) {
             const d = new Date(now);
             d.setDate(d.getDate() - i);
-            const dateStr = d.toISOString().split('T')[0];
+            const dateStr = toLocalDateString(d);
             const sessions = this._sessions().filter(s => s.date === dateStr);
             result.push({
                 date: dateStr,
@@ -54,8 +57,8 @@ export class StatsTracker {
             const weekEnd = new Date(now);
             weekEnd.setDate(weekEnd.getDate() - i * 7);
 
-            const startStr = weekStart.toISOString().split('T')[0];
-            const endStr = weekEnd.toISOString().split('T')[0];
+            const startStr = toLocalDateString(weekStart);
+            const endStr = toLocalDateString(weekEnd);
 
             const sessions = this._sessions().filter(
                 s => s.date >= startStr && s.date <= endStr
@@ -117,10 +120,10 @@ export class StatsTracker {
             bestStreak = Math.max(bestStreak, streak);
         }
 
-        const today = new Date().toISOString().split('T')[0];
+        const today = toLocalDateString(new Date());
         const yesterday = new Date();
         yesterday.setDate(yesterday.getDate() - 1);
-        const yesterdayStr = yesterday.toISOString().split('T')[0];
+        const yesterdayStr = toLocalDateString(yesterday);
 
         if (dates.length > 0) {
             const lastDate = dates[dates.length - 1];
@@ -199,17 +202,12 @@ export class StatsTracker {
 
     _getCutoffDate(period) {
         const now = new Date();
-        if (period === 'day')
-            return now.toISOString().split('T')[0];
-        if (period === 'week') {
+        now.setHours(0, 0, 0, 0);
+        if (period === 'week')
             now.setDate(now.getDate() - 7);
-            return now.toISOString().split('T')[0];
-        }
-        if (period === 'month') {
+        else if (period === 'month')
             now.setMonth(now.getMonth() - 1);
-            return now.toISOString().split('T')[0];
-        }
-        return '1970-01-01';
+        return now.toISOString();
     }
 
     destroy() {

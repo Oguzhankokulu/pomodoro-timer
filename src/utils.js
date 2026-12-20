@@ -42,3 +42,14 @@ export function getIntervalDisplayName(intervalType) {
         return 'Unknown';
     }
 }
+
+/**
+ * Formats a date as YYYY-MM-DD in the local time zone.
+ *
+ * @param {Date} date
+ */
+export function toLocalDateString(date) {
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const day = date.getDate().toString().padStart(2, '0');
+    return `${date.getFullYear()}-${month}-${day}`;
+}
