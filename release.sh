@@ -71,6 +71,7 @@ cp "$EXTENSION_DIR/schemas"/*.xml "$BUILD_DIR/schemas/"
 # Copy assets directory (excluding Screenshots)
 mkdir -p "$BUILD_DIR/assets"
 cp -r "$EXTENSION_DIR/assets/images" "$BUILD_DIR/assets/" 2>/dev/null || true
+cp -r "$EXTENSION_DIR/assets/icons" "$BUILD_DIR/assets/" 2>/dev/null || true
 cp -r "$EXTENSION_DIR/assets/sounds" "$BUILD_DIR/assets/" 2>/dev/null || true
 cp -r "$EXTENSION_DIR/assets/wallpapers" "$BUILD_DIR/assets/" 2>/dev/null || true
 

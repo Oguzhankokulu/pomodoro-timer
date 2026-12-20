@@ -12,6 +12,9 @@ export default class PomodoroPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
 
+        Gtk.IconTheme.get_for_display(window.get_display())
+            .add_search_path(this.dir.get_child('assets').get_child('icons').get_path());
+
         // Appearance Page (added to window later, before About)
         const appearancePage = new Adw.PreferencesPage({
             title: 'Appearance',
@@ -394,7 +397,7 @@ export default class PomodoroPreferences extends ExtensionPreferences {
         // Focus Mode Page
         const focusPage = new Adw.PreferencesPage({
             title: 'Focus',
-            icon_name: 'focus-mode-symbolic',
+            icon_name: 'pomodoro-focus-symbolic',
         });
         window.add(focusPage);
 
@@ -843,7 +846,7 @@ export default class PomodoroPreferences extends ExtensionPreferences {
     _buildStatsPage(window) {
         const page = new Adw.PreferencesPage({
             title: 'Statistics',
-            icon_name: 'utilities-system-monitor-symbolic',
+            icon_name: 'pomodoro-statistics-symbolic',
         });
         window.add(page);
 
@@ -855,11 +858,12 @@ export default class PomodoroPreferences extends ExtensionPreferences {
 
         const allTime = this._statsTracker.getAllTimeStats();
         const efficiency = this._statsTracker.getEfficiency('all-time');
+        const days = count => `${count} ${count === 1 ? 'day' : 'days'}`;
 
         summaryGroup.add(this._infoRow('Total Sessions', `${allTime.totalSessions}`));
         summaryGroup.add(this._infoRow('Total Hours', `${allTime.totalHours}h`));
-        summaryGroup.add(this._infoRow('Current Streak', `${allTime.currentStreak} days`));
-        summaryGroup.add(this._infoRow('Best Streak', `${allTime.bestStreak} days`));
+        summaryGroup.add(this._infoRow('Current Streak', days(allTime.currentStreak)));
+        summaryGroup.add(this._infoRow('Best Streak', days(allTime.bestStreak)));
         summaryGroup.add(this._infoRow('Efficiency Score', `${efficiency}`));
 
         // Task stats from StatsTracker
@@ -922,7 +926,8 @@ export default class PomodoroPreferences extends ExtensionPreferences {
             }
 
             // Labels
-            cr.setSourceRGBA(0.7, 0.7, 0.7, 1);
+            const {red, green, blue} = area.get_color();
+            cr.setSourceRGBA(red, green, blue, 0.6);
             cr.setFontSize(10);
             for (let i = 0; i < barCount; i++) {
                 const x = padding + i * (barW + gap) + gap / 2;
@@ -931,7 +936,7 @@ export default class PomodoroPreferences extends ExtensionPreferences {
             }
 
             // Value labels on bars
-            cr.setSourceRGBA(0.9, 0.9, 0.9, 1);
+            cr.setSourceRGBA(red, green, blue, 0.9);
             cr.setFontSize(9);
             for (let i = 0; i < barCount; i++) {
                 if (chartData[i].value > 0) {
@@ -1120,7 +1125,7 @@ export default class PomodoroPreferences extends ExtensionPreferences {
                 }
 
                 const assignBtn = new Gtk.Button({
-                    icon_name: isCurrent ? 'emblem-default-symbolic' : 'media-playback-start-symbolic',
+                    icon_name: isCurrent ? 'starred-symbolic' : 'media-playback-start-symbolic',
                     valign: Gtk.Align.CENTER,
                     css_classes: isCurrent ? ['flat', 'accent'] : ['flat'],
                     tooltip_text: isCurrent ? 'Current Task' : 'Set as Current',
