@@ -44,24 +44,8 @@ mkdir -p "$BUILD_DIR"
 cp "$EXTENSION_DIR/metadata.json" "$BUILD_DIR/"
 cp "$EXTENSION_DIR/stylesheet.css" "$BUILD_DIR/"
 
-# Flatten src/ directory - copy files to root of build
-cp "$EXTENSION_DIR/src/extension.js" "$BUILD_DIR/"
-cp "$EXTENSION_DIR/src/indicator.js" "$BUILD_DIR/"
-cp "$EXTENSION_DIR/src/animations.js" "$BUILD_DIR/"
-cp "$EXTENSION_DIR/src/ring.js" "$BUILD_DIR/"
-cp "$EXTENSION_DIR/src/timer.js" "$BUILD_DIR/"
-cp "$EXTENSION_DIR/src/sound.js" "$BUILD_DIR/"
-cp "$EXTENSION_DIR/src/constants.js" "$BUILD_DIR/"
-cp "$EXTENSION_DIR/src/utils.js" "$BUILD_DIR/"
-cp "$EXTENSION_DIR/src/suspendInhibitor.js" "$BUILD_DIR/"
-cp "$EXTENSION_DIR/src/focusMode.js" "$BUILD_DIR/"
-cp "$EXTENSION_DIR/src/idleMonitor.js" "$BUILD_DIR/"
-cp "$EXTENSION_DIR/src/dataStore.js" "$BUILD_DIR/"
-cp "$EXTENSION_DIR/src/statsTracker.js" "$BUILD_DIR/"
-cp "$EXTENSION_DIR/src/taskManager.js" "$BUILD_DIR/"
-
-# Copy prefs.js from root
-cp "$EXTENSION_DIR/prefs.js" "$BUILD_DIR/"
+# Flatten src/ directory - copy its contents to root of build
+cp -r "$EXTENSION_DIR/src/." "$BUILD_DIR/"
 cp "$EXTENSION_DIR/LICENSE" "$BUILD_DIR/"
 
 # Copy schemas directory (excluding compiled schema)
@@ -71,6 +55,7 @@ cp "$EXTENSION_DIR/schemas"/*.xml "$BUILD_DIR/schemas/"
 # Copy assets directory (excluding Screenshots)
 mkdir -p "$BUILD_DIR/assets"
 cp -r "$EXTENSION_DIR/assets/images" "$BUILD_DIR/assets/" 2>/dev/null || true
+cp -r "$EXTENSION_DIR/assets/icons" "$BUILD_DIR/assets/" 2>/dev/null || true
 cp -r "$EXTENSION_DIR/assets/sounds" "$BUILD_DIR/assets/" 2>/dev/null || true
 cp -r "$EXTENSION_DIR/assets/wallpapers" "$BUILD_DIR/assets/" 2>/dev/null || true
 
