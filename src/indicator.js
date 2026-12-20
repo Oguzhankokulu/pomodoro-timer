@@ -22,6 +22,7 @@ import {StatsTracker} from './statsTracker.js';
 import {TaskManager} from './taskManager.js';
 import {IdleMonitor} from './idleMonitor.js';
 
+const MAGNETIC_OFFSET = 3;
 
 // Duration adjustment menu item with +/- buttons and editable entry
 const DurationAdjustMenuItem = GObject.registerClass(
@@ -1075,6 +1076,7 @@ export const PomodoroIndicator = GObject.registerClass(
             const btn = new St.Button({label, x_expand: true});
             this._styleControlBtn(btn, primary);
             this._addPressFeedback(btn);
+            this._addMagneticLabel(btn);
             return btn;
         }
 
@@ -1086,6 +1088,29 @@ export const PomodoroIndicator = GObject.registerClass(
                     scale_x: scale,
                     scale_y: scale,
                     duration: 120,
+                    mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                });
+            });
+        }
+
+        _addMagneticLabel(btn) {
+            btn.connect('motion-event', (actor, event) => {
+                if (!btn.hover || !St.Settings.get().enable_animations)
+                    return Clutter.EVENT_PROPAGATE;
+
+                const [, x, y] = btn.transform_stage_point(...event.get_coords());
+                btn.child.translation_x = (x / btn.width - 0.5) * 2 * MAGNETIC_OFFSET;
+                btn.child.translation_y = (y / btn.height - 0.5) * 2 * MAGNETIC_OFFSET;
+                return Clutter.EVENT_PROPAGATE;
+            });
+            btn.connect('notify::hover', () => {
+                if (btn.hover)
+                    return;
+
+                btn.child.ease({
+                    translation_x: 0,
+                    translation_y: 0,
+                    duration: 150,
                     mode: Clutter.AnimationMode.EASE_OUT_QUAD,
                 });
             });
