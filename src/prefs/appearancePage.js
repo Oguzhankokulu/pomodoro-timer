@@ -111,7 +111,7 @@ export function createAppearancePage(settings) {
             settings,
             'magnetic-buttons',
             'Magnetic Buttons',
-            'Buttons lean toward the pointer and pull their neighbors along'
+            'Buttons lean toward the pointer and bump into each other'
         )
     );
 

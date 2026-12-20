@@ -238,6 +238,7 @@ export class PomodoroIndicator extends PanelMenu.Button {
         controlsBox.add_child(this._resetBtn);
         controlsBox.add_child(this._startPauseBtn);
         controlsBox.add_child(this._skipBtn);
+        this._buttons.addMagnetism(controlsBox);
         controlsItem.add_child(controlsBox);
         menu.addMenuItem(controlsItem);
 
@@ -252,6 +253,7 @@ export class PomodoroIndicator extends PanelMenu.Button {
         });
         this._fullResetBtn.connect('clicked', () => this.resetAll());
         fullResetItem.add_child(this._fullResetBtn);
+        this._buttons.addMagnetism(fullResetItem);
         menu.addMenuItem(fullResetItem);
 
         // Current task section

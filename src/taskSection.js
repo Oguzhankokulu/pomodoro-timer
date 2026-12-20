@@ -65,6 +65,7 @@ export class TaskSection extends PopupMenu.PopupMenuSection {
                 style_class: 'pomodoro-task-progress',
             }));
 
+            this._buttons.addMagnetism(taskInfoBox);
             taskInfoItem.add_child(taskInfoBox);
             this.addMenuItem(taskInfoItem);
         }
