@@ -152,3 +152,11 @@
     min-height: 32px;
     padding: 6px 12px;
 }
+
+.pomodoro-control-btn-custom:hover {
+    box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.12);
+}
+
+.pomodoro-control-btn-custom:active {
+    box-shadow: inset 0 0 0 100px rgba(0, 0, 0, 0.15);
+}
