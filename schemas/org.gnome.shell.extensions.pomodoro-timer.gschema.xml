@@ -103,9 +103,9 @@
       <summary>Custom text color of the main button</summary>
     </key>
 
-    <key name="text-follows-pointer" type="b">
+    <key name="magnetic-buttons" type="b">
       <default>true</default>
-      <summary>Move button text toward the pointer</summary>
+      <summary>Move buttons toward the pointer</summary>
     </key>
 
     <key name="icon-number-animations" type="b">

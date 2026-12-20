@@ -395,7 +395,7 @@ export class PomodoroIndicator extends PanelMenu.Button {
             'changed::custom-ring-color', updateTheme,
             'changed::custom-button-background', updateTheme,
             'changed::custom-button-text', updateTheme,
-            'changed::text-follows-pointer', () => this._buttons.reload(),
+            'changed::magnetic-buttons', () => this._buttons.reload(),
             'changed::tick-sound-enabled', syncTickSound,
             'changed::tick-sound-work-only', syncTickSound,
             'changed::idle-detection-enabled', syncIdleMonitoring,

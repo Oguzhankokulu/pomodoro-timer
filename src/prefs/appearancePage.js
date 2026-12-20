@@ -109,9 +109,9 @@ export function createAppearancePage(settings) {
     animationsGroup.add(
         createSwitchRow(
             settings,
-            'text-follows-pointer',
-            'Text Follows Pointer',
-            'Button text and icons lean toward the pointer'
+            'magnetic-buttons',
+            'Magnetic Buttons',
+            'Buttons lean toward the pointer and pull their neighbors along'
         )
     );
 
