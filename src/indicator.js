@@ -340,6 +340,7 @@ export const PomodoroIndicator = GObject.registerClass(
 
             this._useSystemTheme = this._settings.get_boolean('use-system-theme');
             this._useCustomColors = this._settings.get_boolean('custom-colors-enabled');
+            this._playfulEffects = this._settings.get_boolean('playful-effects');
 
             this._buildPanelButton();
 
@@ -843,6 +844,11 @@ export const PomodoroIndicator = GObject.registerClass(
                 );
             }
             this._settingsSignals.push(
+                this._settings.connect('changed::playful-effects', () => {
+                    this._playfulEffects = this._settings.get_boolean('playful-effects');
+                })
+            );
+            this._settingsSignals.push(
                 this._settings.connect('changed::idle-detection-enabled', () => {
                     this._syncIdleMonitoring();
                 })
@@ -1083,7 +1089,7 @@ export const PomodoroIndicator = GObject.registerClass(
         _addPressFeedback(btn) {
             btn.set_pivot_point(0.5, 0.5);
             btn.connect('notify::pressed', () => {
-                const scale = btn.pressed ? 0.97 : 1;
+                const scale = btn.pressed && this._playfulEffects ? 0.97 : 1;
                 btn.ease({
                     scale_x: scale,
                     scale_y: scale,
@@ -1095,7 +1101,7 @@ export const PomodoroIndicator = GObject.registerClass(
 
         _addMagneticLabel(btn) {
             btn.connect('motion-event', (actor, event) => {
-                if (!btn.hover || !St.Settings.get().enable_animations)
+                if (!this._playfulEffects || !btn.hover || !St.Settings.get().enable_animations)
                     return Clutter.EVENT_PROPAGATE;
 
                 const [, x, y] = btn.transform_stage_point(...event.get_coords());

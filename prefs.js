@@ -104,6 +104,22 @@ export default class PomodoroPreferences extends ExtensionPreferences {
                 systemThemeRow.active = false;
         });
 
+        // Effects Group
+        const effectsGroup = new Adw.PreferencesGroup({
+            title: 'Effects',
+            description: 'Shown only when system animations are on',
+        });
+        appearancePage.add(effectsGroup);
+
+        effectsGroup.add(
+            this._createSwitchRow(
+                settings,
+                'playful-effects',
+                'Playful Effects',
+                'Buttons dip when pressed and their text follows the pointer'
+            )
+        );
+
         // Behavior Page
         const behaviorPage = new Adw.PreferencesPage({
             title: 'Behavior',
