@@ -3,6 +3,9 @@ import Cairo from 'cairo';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
+// A quarter of a pixel along the ring
+const REPAINT_STEP = 1 / 2600;
+
 export const ProgressRing = GObject.registerClass(
     {
         GTypeName: 'PomodoroTimerProgressRing',
@@ -18,6 +21,7 @@ export const ProgressRing = GObject.registerClass(
         constructor(params) {
             super({style_class: 'pomodoro-ring', ...params});
             this._progress = 0;
+            this._paintedProgress = 0;
         }
 
         get progress() {
@@ -30,10 +34,13 @@ export const ProgressRing = GObject.registerClass(
 
             this._progress = value;
             this.notify('progress');
-            this.queue_repaint();
+            if (value === 0 || Math.abs(value - this._paintedProgress) >= REPAINT_STEP)
+                this.queue_repaint();
         }
 
         vfunc_repaint() {
+            this._paintedProgress = this._progress;
+
             const node = this.get_theme_node();
             const lineWidth = node.get_length('-ring-width');
             const [width, height] = this.get_surface_size();

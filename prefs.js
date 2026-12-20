@@ -124,7 +124,7 @@ export default class PomodoroPreferences extends ExtensionPreferences {
                 settings,
                 'icon-number-animations',
                 'Icon and Number Animations',
-                'The tomato flips, numbers hop and reset arrows spin'
+                'The tomato flips, the ring glides, numbers hop and arrows spin'
             )
         );
 

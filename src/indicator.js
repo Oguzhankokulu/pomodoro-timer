@@ -26,9 +26,6 @@ import {ProgressRing} from './ring.js';
 
 const MAGNETIC_OFFSET = 3;
 
-// Larger jumps than a few ticks are animated
-const SWEEP_THRESHOLD = 0.02;
-
 // Duration adjustment menu item with +/- buttons and editable entry
 const DurationAdjustMenuItem = GObject.registerClass(
     {GTypeName: 'PomodoroTimerDurationAdjustMenuItem'},
@@ -469,6 +466,7 @@ export const PomodoroIndicator = GObject.registerClass(
             });
             // Fill up from empty every time the ring appears
             this._ring.connect('notify::mapped', () => {
+                this._ring.remove_transition('progress');
                 if (!this._ring.mapped)
                     return;
 
@@ -1044,11 +1042,15 @@ export const PomodoroIndicator = GObject.registerClass(
                 current = total;
             this._countLabel.text = `${current} of ${total}`;
 
-            const progress = Math.max(0, 1 - remaining / this._timer.duration);
-            if (Math.abs(progress - this._ring.progress) > SWEEP_THRESHOLD)
-                this._animations.sweep(this._ring, progress);
+            const step = 1 / this._timer.duration;
+            const progress = Math.max(0, 1 - remaining * step);
+            const isClose = Math.abs(progress - this._ring.progress) < 2 * step;
+            if (isClose && this._timer.state === TimerState.RUNNING)
+                this._animations.glide(this._ring, progress, Math.min(1, progress + step));
+            else if (isClose && this._timer.state === TimerState.PAUSED)
+                this._ring.remove_transition('progress');
             else
-                this._ring.progress = progress;
+                this._animations.sweep(this._ring, progress);
         }
 
         _updateIconStyle() {
@@ -1135,8 +1137,11 @@ export const PomodoroIndicator = GObject.registerClass(
                 return Clutter.EVENT_PROPAGATE;
             });
             btn.connect('notify::hover', () => {
-                if (btn.hover)
+                if (btn.hover) {
+                    btn.child.remove_transition('translation-x');
+                    btn.child.remove_transition('translation-y');
                     return;
+                }
 
                 btn.child.ease({
                     translation_x: 0,
