@@ -5,7 +5,8 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "tests/unit/run.sh"
   },
   "keywords": [
     "gnome-shell",
