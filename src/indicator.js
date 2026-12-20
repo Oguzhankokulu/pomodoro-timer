@@ -21,6 +21,7 @@ import {DataStore} from './dataStore.js';
 import {StatsTracker} from './statsTracker.js';
 import {TaskManager} from './taskManager.js';
 import {IdleMonitor} from './idleMonitor.js';
+import {Animations} from './animations.js';
 
 const MAGNETIC_OFFSET = 3;
 
@@ -28,12 +29,13 @@ const MAGNETIC_OFFSET = 3;
 const DurationAdjustMenuItem = GObject.registerClass(
     {GTypeName: 'PomodoroTimerDurationAdjustMenuItem'},
     class DurationAdjustMenuItem extends PopupMenu.PopupBaseMenuItem {
-        constructor(label, settingsKey, settings, timer, defaultValue) {
+        constructor(label, settingsKey, settings, timer, defaultValue, animations) {
             super({reactive: false});
             this._settingsKey = settingsKey;
             this._settings = settings;
             this._timer = timer;
             this._defaultValue = defaultValue;
+            this._animations = animations;
             this._isEditing = false;
 
             const box = new St.BoxLayout({
@@ -164,6 +166,7 @@ const DurationAdjustMenuItem = GObject.registerClass(
 
         _resetToDefault() {
             this._settings.set_int(this._settingsKey, this._defaultValue);
+            this._animations.spin(this._resetBtn.child);
         }
 
         _adjustDuration(delta) {
@@ -172,7 +175,12 @@ const DurationAdjustMenuItem = GObject.registerClass(
                 DurationLimits.MIN,
                 Math.min(DurationLimits.MAX, current + delta)
             );
+            if (newValue === current) {
+                this._animations.shake(this._durationLabel);
+                return;
+            }
             this._settings.set_int(this._settingsKey, newValue);
+            this._animations.hop(this._durationLabel, Math.sign(delta));
         }
 
         _updateDisplay() {
@@ -192,9 +200,10 @@ const DurationAdjustMenuItem = GObject.registerClass(
 const IntervalCountMenuItem = GObject.registerClass(
     {GTypeName: 'PomodoroTimerIntervalCountMenuItem'},
     class IntervalCountMenuItem extends PopupMenu.PopupBaseMenuItem {
-        constructor(settings) {
+        constructor(settings, animations) {
             super({reactive: false});
             this._settings = settings;
+            this._animations = animations;
 
             const box = new St.BoxLayout({
                 x_expand: true,
@@ -249,12 +258,18 @@ const IntervalCountMenuItem = GObject.registerClass(
 
         _resetToDefault() {
             this._settings.set_int('intervals-per-set', 4);
+            this._animations.spin(this._resetBtn.child);
         }
 
         _adjust(delta) {
             const current = this._settings.get_int('intervals-per-set');
             const newValue = Math.max(1, Math.min(10, current + delta));
+            if (newValue === current) {
+                this._animations.shake(this._valueLabel);
+                return;
+            }
             this._settings.set_int('intervals-per-set', newValue);
+            this._animations.hop(this._valueLabel, delta);
         }
 
         _updateDisplay() {
@@ -334,6 +349,7 @@ export const PomodoroIndicator = GObject.registerClass(
             this._taskManager = new TaskManager(this._dataStore, settings);
             this._sessionStarted = false;
             this._idleMonitor = new IdleMonitor(settings);
+            this._animations = new Animations(settings);
             this._awayDialog = null;
             this._idleRemainingTime = null;
             this._awaitingReturn = false;
@@ -355,6 +371,7 @@ export const PomodoroIndicator = GObject.registerClass(
             // Reload data from disk when popup opens (syncs with prefs changes)
             this._menuOpenId = this.menu.connect('open-state-changed', (_menu, isOpen) => {
                 if (isOpen) {
+                    this._animations.squish(this._icon);
                     this._updateMenuMode();
                     this._dataStore.load();
                     this._updateTaskSection();
@@ -399,15 +416,9 @@ export const PomodoroIndicator = GObject.registerClass(
                 style_class: 'panel-status-menu-box pomodoro-panel-box',
             });
 
-            const iconPath = GLib.build_filenamev([
-                this._extensionPath,
-                'assets',
-                'images',
-                'fruit.png',
-            ]);
-            const iconFile = Gio.File.new_for_path(iconPath);
+            this._iconName = 'fruit.png';
             this._icon = new St.Icon({
-                gicon: Gio.FileIcon.new(iconFile),
+                gicon: this._createIcon(this._iconName),
                 style_class: 'system-status-icon pomodoro-icon',
             });
 
@@ -420,6 +431,16 @@ export const PomodoroIndicator = GObject.registerClass(
             box.add_child(this._icon);
             box.add_child(this._timerLabel);
             this.add_child(box);
+        }
+
+        _createIcon(name) {
+            const path = GLib.build_filenamev([
+                this._extensionPath,
+                'assets',
+                'images',
+                name,
+            ]);
+            return Gio.FileIcon.new(Gio.File.new_for_path(path));
         }
 
         _buildMenu() {
@@ -527,7 +548,8 @@ export const PomodoroIndicator = GObject.registerClass(
                 'work-duration',
                 this._settings,
                 this._timer,
-                1500
+                1500,
+                this._animations
             );
             this._durationsSection.addMenuItem(this._workDurationItem);
 
@@ -536,7 +558,8 @@ export const PomodoroIndicator = GObject.registerClass(
                 'short-break-duration',
                 this._settings,
                 this._timer,
-                300
+                300,
+                this._animations
             );
             this._durationsSection.addMenuItem(this._shortBreakDurationItem);
 
@@ -545,11 +568,12 @@ export const PomodoroIndicator = GObject.registerClass(
                 'long-break-duration',
                 this._settings,
                 this._timer,
-                900
+                900,
+                this._animations
             );
             this._durationsSection.addMenuItem(this._longBreakDurationItem);
 
-            this._intervalsPerSetItem = new IntervalCountMenuItem(this._settings);
+            this._intervalsPerSetItem = new IntervalCountMenuItem(this._settings, this._animations);
             this._durationsSection.addMenuItem(this._intervalsPerSetItem);
 
             this._taskSeparator = new PopupMenu.PopupSeparatorMenuItem();
@@ -984,7 +1008,12 @@ export const PomodoroIndicator = GObject.registerClass(
             const intervalType = this._timer.intervalType;
 
             this._timerLabel.text = formatTime(this._timer.remainingTime);
-            this._statusLabel.text = getIntervalDisplayName(intervalType);
+
+            const statusText = getIntervalDisplayName(intervalType);
+            if (this._statusLabel.text !== statusText) {
+                this._statusLabel.text = statusText;
+                this._animations.pop(this._statusLabel);
+            }
 
             // Panel visibility based on settings and session state
             const showIcon = this._settings.get_boolean('show-icon');
@@ -995,16 +1024,21 @@ export const PomodoroIndicator = GObject.registerClass(
 
             this._updateIntervalLabel();
 
+            let startPauseText;
             switch (state) {
             case TimerState.IDLE:
-                this._startPauseBtn.label = 'Start';
+                startPauseText = 'Start';
                 break;
             case TimerState.RUNNING:
-                this._startPauseBtn.label = 'Pause';
+                startPauseText = 'Pause';
                 break;
             case TimerState.PAUSED:
-                this._startPauseBtn.label = 'Resume';
+                startPauseText = 'Resume';
                 break;
+            }
+            if (this._startPauseBtn.label !== startPauseText) {
+                this._startPauseBtn.label = startPauseText;
+                this._animations.slideIn(this._startPauseBtn.child);
             }
 
             this._updateIconStyle();
@@ -1037,14 +1071,12 @@ export const PomodoroIndicator = GObject.registerClass(
             // Swap icon based on interval type
             const iconName =
         intervalType === IntervalType.WORK ? 'fruit.png' : 'coffee.png';
-            const iconPath = GLib.build_filenamev([
-                this._extensionPath,
-                'assets',
-                'images',
-                iconName,
-            ]);
-            const iconFile = Gio.File.new_for_path(iconPath);
-            this._icon.gicon = Gio.FileIcon.new(iconFile);
+            if (this._iconName !== iconName) {
+                this._iconName = iconName;
+                this._animations.flip(this._icon, () => {
+                    this._icon.gicon = this._createIcon(this._iconName);
+                });
+            }
 
             if (state === TimerState.PAUSED)
                 this._icon.add_style_class_name('pomodoro-paused');
@@ -1188,6 +1220,9 @@ export const PomodoroIndicator = GObject.registerClass(
 
             this._dataStore?.destroy();
             this._dataStore = null;
+
+            this._animations?.destroy();
+            this._animations = null;
 
             this._timer?.destroy();
             this._timer = null;

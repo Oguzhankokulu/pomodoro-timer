@@ -108,6 +108,11 @@
       <summary>Move button text toward the pointer</summary>
     </key>
 
+    <key name="icon-number-animations" type="b">
+      <default>true</default>
+      <summary>Animate the panel icon, numbers and reset arrows</summary>
+    </key>
+
     <!-- Panel Display Settings -->
     <key name="show-icon" type="b">
       <default>true</default>

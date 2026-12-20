@@ -47,6 +47,7 @@ cp "$EXTENSION_DIR/stylesheet.css" "$BUILD_DIR/"
 # Flatten src/ directory - copy files to root of build
 cp "$EXTENSION_DIR/src/extension.js" "$BUILD_DIR/"
 cp "$EXTENSION_DIR/src/indicator.js" "$BUILD_DIR/"
+cp "$EXTENSION_DIR/src/animations.js" "$BUILD_DIR/"
 cp "$EXTENSION_DIR/src/timer.js" "$BUILD_DIR/"
 cp "$EXTENSION_DIR/src/sound.js" "$BUILD_DIR/"
 cp "$EXTENSION_DIR/src/constants.js" "$BUILD_DIR/"

@@ -120,6 +120,15 @@ export default class PomodoroPreferences extends ExtensionPreferences {
             )
         );
 
+        animationsGroup.add(
+            this._createSwitchRow(
+                settings,
+                'icon-number-animations',
+                'Icon and Number Animations',
+                'The tomato flips, numbers hop and reset arrows spin'
+            )
+        );
+
         // Behavior Page
         const behaviorPage = new Adw.PreferencesPage({
             title: 'Behavior',
