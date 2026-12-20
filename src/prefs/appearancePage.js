@@ -82,7 +82,7 @@ export function createAppearancePage(settings) {
     resetColorsBtn.connect('clicked', () => {
         for (const {key, button} of colors) {
             const rgba = new Gdk.RGBA();
-            rgba.parse(settings.get_default_value(key).unpack());
+            rgba.parse(/** @type {string} */ (settings.get_default_value(key).unpack()));
             button.rgba = rgba;
             settings.reset(key);
         }

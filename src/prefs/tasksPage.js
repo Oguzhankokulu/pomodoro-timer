@@ -6,7 +6,7 @@ import {onSettingChanged} from './rows.js';
 /**
  *
  * @param {Adw.PreferencesWindow} window
- * @param {Gio.Settings} settings
+ * @param {import('gi://Gio').default.Settings} settings
  * @param {import('../dataStore.js').DataStore} dataStore
  * @param {import('../taskManager.js').TaskManager} taskManager
  */

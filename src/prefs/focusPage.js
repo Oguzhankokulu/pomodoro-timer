@@ -5,7 +5,7 @@ import {createSwitchRow, pickFile} from './rows.js';
 /**
  *
  * @param {Adw.PreferencesWindow} window
- * @param {Gio.Settings} settings
+ * @param {import('gi://Gio').default.Settings} settings
  */
 export function createFocusPage(window, settings) {
     const page = new Adw.PreferencesPage({

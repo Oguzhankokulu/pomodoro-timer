@@ -6,6 +6,7 @@
   "private": true,
   "scripts": {
     "lint": "eslint .",
+    "typecheck": "tsc",
     "test": "tests/unit/run.sh"
   },
   "keywords": [
@@ -17,7 +18,11 @@
   "license": "GPL-3.0",
   "devDependencies": {
     "@eslint/config-helpers": "^0.5.2",
+    "@girs/gjs": "^5.6.0",
+    "@girs/gnome-shell": "^51.0.1",
+    "@girs/gst-1.0": "^5.6.0",
     "eslint": "^9.39.2",
-    "eslint-config-gnome": "git+https://gitlab.gnome.org/World/javascript/eslint-config-gnome.git"
+    "eslint-config-gnome": "git+https://gitlab.gnome.org/World/javascript/eslint-config-gnome.git",
+    "typescript": "^7.1.2"
   }
 }

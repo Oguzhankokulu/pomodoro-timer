@@ -11,6 +11,7 @@ import {createStatsPage} from './prefs/statsPage.js';
 import {createTasksPage} from './prefs/tasksPage.js';
 
 export default class PomodoroPreferences extends ExtensionPreferences {
+    // @ts-expect-error GNOME 45 and 46 don't wait for a promise
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
         const dataStore = new DataStore(this.metadata.uuid);

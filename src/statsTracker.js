@@ -1,5 +1,7 @@
 import {toLocalDateString} from './utils.js';
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 export class StatsTracker {
     constructor(dataStore) {
         this._dataStore = dataStore;
@@ -112,10 +114,8 @@ export class StatsTracker {
             if (i === 0) {
                 streak = 1;
             } else {
-                const prev = new Date(dates[i - 1]);
-                const curr = new Date(dates[i]);
-                const diff = (curr - prev) / (1000 * 60 * 60 * 24);
-                streak = diff === 1 ? streak + 1 : 1;
+                const gap = Date.parse(dates[i]) - Date.parse(dates[i - 1]);
+                streak = gap === DAY_MS ? streak + 1 : 1;
             }
             bestStreak = Math.max(bestStreak, streak);
         }
@@ -130,10 +130,7 @@ export class StatsTracker {
             if (lastDate === today || lastDate === yesterdayStr) {
                 let s = 1;
                 for (let i = dates.length - 2; i >= 0; i--) {
-                    const prev = new Date(dates[i]);
-                    const curr = new Date(dates[i + 1]);
-                    const diff = (curr - prev) / (1000 * 60 * 60 * 24);
-                    if (diff === 1)
+                    if (Date.parse(dates[i + 1]) - Date.parse(dates[i]) === DAY_MS)
                         s++;
                     else
                         break;

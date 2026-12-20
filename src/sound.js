@@ -64,7 +64,7 @@ export class SoundManager {
 
     _createPlayer(name) {
         const gst = this._Gst;
-        const player = gst.ElementFactory.make('playbin', name);
+        const player = /** @type {any} */ (gst.ElementFactory.make('playbin', name));
         if (!player)
             return null;
 

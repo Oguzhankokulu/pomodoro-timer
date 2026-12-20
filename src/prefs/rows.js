@@ -296,7 +296,7 @@ export function createKeybindingRow(settings, key, title) {
             title: `Set ${title}`,
             modal: true,
             hide_on_close: true,
-            transient_for: btn.get_root(),
+            transient_for: /** @type {Gtk.Window} */ (btn.get_root()),
             width_request: 480,
             height_request: 260,
             child: new Gtk.Label({

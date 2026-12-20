@@ -25,6 +25,16 @@ export default defineConfig([
                     afterColon: true,
                 },
             ],
+            'no-extra-parens': [
+                'error',
+                'all',
+                {
+                    conditionalAssign: false,
+                    nestedBinaryExpressions: false,
+                    returnAssign: false,
+                    allowParensAfterCommentPattern: '@type',
+                },
+            ],
             'prefer-arrow-callback': 'error',
             'prefer-const': [
                 'error',
