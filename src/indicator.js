@@ -168,11 +168,13 @@ const DurationAdjustMenuItem = GObject.registerClass(
         }
 
         _resetToDefault() {
+            this._finishEditing();
             this._settings.set_int(this._settingsKey, this._defaultValue);
             this._animations.spin(this._resetBtn.child);
         }
 
         _adjustDuration(delta) {
+            this._finishEditing();
             const current = this._settings.get_int(this._settingsKey);
             const newValue = Math.max(
                 DurationLimits.MIN,
