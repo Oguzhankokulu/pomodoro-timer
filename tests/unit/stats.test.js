@@ -16,7 +16,6 @@ test('empty data returns zeroed stats across all views', () => {
     const stats = new StatsTracker(store);
     try {
         store.load();
-        assertEqual(stats.getTodayStats(), {pomodoroCount: 0, totalMinutes: 0});
 
         const week = stats.getWeekStats();
         assertEqual(week.length, 7);
@@ -36,31 +35,12 @@ test('empty data returns zeroed stats across all views', () => {
             currentStreak: 0,
             bestStreak: 0,
         });
-        assertEqual(stats.getEfficiency('all-time'), 0);
+        assertEqual(stats.getEfficiency(), 0);
         assertEqual(stats.getTaskCompletionStats(), {
             totalCompleted: 0,
             avgDifficulty: 0,
             avgPomodoros: 0,
         });
-    } finally {
-        stats.destroy();
-        store.destroy();
-    }
-});
-
-test('getTodayStats counts only sessions from the current local day and rounds minutes', () => {
-    const store = new DataStore(freshUuid());
-    const stats = new StatsTracker(store);
-    try {
-        setNow('2026-12-19T20:59:00Z');
-        stats.logSession(1500, 't1');
-        setNow('2026-12-19T21:05:00Z');
-        stats.logSession(1500, 't1');
-        setNow('2026-12-20T09:00:00Z');
-        stats.logSession(90);
-
-        setNow('2026-12-20T10:00:00Z');
-        assertEqual(stats.getTodayStats(), {pomodoroCount: 2, totalMinutes: 27});
     } finally {
         stats.destroy();
         store.destroy();
@@ -237,7 +217,7 @@ test('broken streak resets currentStreak while preserving bestStreak', () => {
     }
 });
 
-test('getEfficiency filters completed tasks by period and floors zero pomodoros to one', () => {
+test('getEfficiency counts only completed tasks and floors zero pomodoros to one', () => {
     const store = new DataStore(freshUuid());
     const settings = freshSettings();
     const tasks = new TaskManager(store, settings);
@@ -270,12 +250,8 @@ test('getEfficiency filters completed tasks by period and floors zero pomodoros 
         const activeTask = tasks.addTask('Active', 10, 1);
         tasks.incrementPomodoro(activeTask.id);
 
-        setNow('2026-05-15T10:00:00Z');
-        // NOTE: getEfficiency treats 0 pomodorosCompleted as 1 to avoid division by zero.
-        assertEqual(stats.getEfficiency('today'), 4);
-        assertEqual(stats.getEfficiency('week'), 3.3);
-        assertEqual(stats.getEfficiency('month'), 3.2);
-        assertEqual(stats.getEfficiency('all-time'), 3.4);
+        // A task finished without any pomodoros counts as one
+        assertEqual(stats.getEfficiency(), 3.4);
     } finally {
         stats.destroy();
         tasks.destroy();

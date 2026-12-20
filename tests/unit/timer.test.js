@@ -96,17 +96,15 @@ test('fullReset returns to idle work interval, zeroes progress, and clears saved
     }
 });
 
-test('skip advances through a full set ending in a long break and emits set-completed', () => {
+test('skip advances through a full set ending in a long break', () => {
     const settings = freshSettings();
     const timer = new PomodoroTimer(settings);
     try {
         const changed = [];
         const completed = [];
-        let setCompletedCount = 0;
 
         timer.connect('interval-changed', (_t, type) => changed.push(type));
         timer.connect('interval-completed', (_t, type) => completed.push(type));
-        timer.connect('set-completed', () => setCompletedCount++);
 
         for (let i = 0; i < 7; i++)
             timer.skip();
@@ -114,7 +112,6 @@ test('skip advances through a full set ending in a long break and emits set-comp
         assertEqual(timer.intervalType, IntervalType.LONG_BREAK);
         assertEqual(timer.remainingTime, DefaultDurations.LONG_BREAK);
         assertEqual(timer.completedWorkIntervals, 0);
-        assertEqual(setCompletedCount, 0);
 
         timer.skip();
         assertEqual(timer.intervalType, IntervalType.WORK);
@@ -129,9 +126,8 @@ test('skip advances through a full set ending in a long break and emits set-comp
             IntervalType.LONG_BREAK,
             IntervalType.WORK,
         ]);
-        // NOTE: skip() does not emit interval-completed, but skipping a long break still emits set-completed.
+        // Skipping must not count as finishing a session
         assertEqual(completed, []);
-        assertEqual(setCompletedCount, 1);
     } finally {
         timer.destroy();
     }
@@ -164,7 +160,7 @@ test('natural work completion emits completion signals and stops idle when auto-
     }
 });
 
-test('natural completion of a long break emits set-completed and returns to work', async () => {
+test('natural completion of a long break returns to work', async () => {
     const settings = freshSettings();
     settings.set_int('intervals-per-set', 1);
     const timer = new PomodoroTimer(settings);
@@ -173,15 +169,11 @@ test('natural completion of a long break emits set-completed and returns to work
         assertEqual(timer.intervalType, IntervalType.LONG_BREAK);
 
         const completed = [];
-        let setCompleted = false;
         timer.connect('interval-completed', (_t, type) => completed.push(type));
-        timer.connect('set-completed', () => {
-            setCompleted = true;
-        });
 
         timer.start();
         timer.rewindTo(1);
-        await until(() => setCompleted);
+        await until(() => timer.intervalType === IntervalType.WORK);
 
         assertEqual(completed, [IntervalType.LONG_BREAK]);
         assertEqual(timer.intervalType, IntervalType.WORK);

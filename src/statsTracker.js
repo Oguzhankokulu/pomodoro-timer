@@ -19,17 +19,6 @@ export class StatsTracker {
         this._dataStore.save();
     }
 
-    getTodayStats() {
-        const today = toLocalDateString(new Date());
-        const sessions = this._sessions().filter(s => s.date === today);
-        return {
-            pomodoroCount: sessions.length,
-            totalMinutes: Math.round(
-                sessions.reduce((sum, s) => sum + s.durationSeconds, 0) / 60
-            ),
-        };
-    }
-
     getWeekStats() {
         const result = [];
         const now = new Date();
@@ -147,19 +136,8 @@ export class StatsTracker {
         };
     }
 
-    getEfficiency(period) {
-        const tasks = this._dataStore.getData().tasks;
-
-        let filteredTasks;
-        if (period === 'all-time') {
-            filteredTasks = tasks.filter(t => t.completedAt);
-        } else {
-            const cutoff = this._getCutoffDate(period);
-            filteredTasks = tasks.filter(
-                t => t.completedAt && t.completedAt >= cutoff
-            );
-        }
-
+    getEfficiency() {
+        const filteredTasks = this._dataStore.getData().tasks.filter(t => t.completedAt);
         if (filteredTasks.length === 0)
             return 0;
 
@@ -195,16 +173,6 @@ export class StatsTracker {
 
     _sessions() {
         return this._dataStore.getData().sessions;
-    }
-
-    _getCutoffDate(period) {
-        const now = new Date();
-        now.setHours(0, 0, 0, 0);
-        if (period === 'week')
-            now.setDate(now.getDate() - 7);
-        else if (period === 'month')
-            now.setMonth(now.getMonth() - 1);
-        return now.toISOString();
     }
 
     destroy() {

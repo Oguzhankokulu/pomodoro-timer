@@ -15,7 +15,6 @@ export class PomodoroTimer extends GObject.Object {
                 },
                 'interval-changed': {param_types: [GObject.TYPE_STRING]},
                 'interval-completed': {param_types: [GObject.TYPE_STRING]},
-                'set-completed': {},
             },
         }, this);
     }
@@ -131,8 +130,6 @@ export class PomodoroTimer extends GObject.Object {
     }
 
     _advanceToNextInterval() {
-        const prevType = this._intervalType;
-
         if (this._intervalType === IntervalType.WORK) {
             this._completedWorkIntervals++;
             if (this._completedWorkIntervals >= this._getIntervalsPerSet()) {
@@ -148,9 +145,6 @@ export class PomodoroTimer extends GObject.Object {
         this._remainingTime = this._getDuration(this._intervalType);
         this.emit('interval-changed', this._intervalType);
         this.emit('tick', this._remainingTime);
-
-        if (prevType === IntervalType.LONG_BREAK)
-            this.emit('set-completed');
     }
 
     _startTicking() {

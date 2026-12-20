@@ -13,7 +13,6 @@ declare module '@girs/gobject-2.0/gobject-2.0' {
                 'state-changed': (oldState: string, newState: string) => void;
                 'interval-changed': (intervalType: string) => void;
                 'interval-completed': (intervalType: string) => void;
-                'set-completed': () => void;
                 closed: () => void;
             }
         }

@@ -18,7 +18,7 @@ export function createStatsPage(statsTracker) {
     page.add(summaryGroup);
 
     const allTime = statsTracker.getAllTimeStats();
-    const efficiency = statsTracker.getEfficiency('all-time');
+    const efficiency = statsTracker.getEfficiency();
     const days = count => `${count} ${count === 1 ? 'day' : 'days'}`;
 
     summaryGroup.add(infoRow('Total Sessions', `${allTime.totalSessions}`));
