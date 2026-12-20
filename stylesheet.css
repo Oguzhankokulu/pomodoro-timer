@@ -28,6 +28,7 @@
     padding: 8px 24px;
     border-radius: 8px;
     text-align: center;
+    transition-duration: 150ms;
 }
 
 .pomodoro-interval-label {
@@ -48,6 +49,7 @@
     border: none;
     background-color: #e74c3c;
     color: white;
+    transition-duration: 150ms;
 }
 
 .pomodoro-control-btn:hover {
@@ -145,10 +147,20 @@
     padding: 8px 24px;
     border-radius: 8px;
     text-align: center;
+    transition-duration: 150ms;
 }
 
 .pomodoro-control-btn-themed {
     min-width: 80px;
     min-height: 32px;
     padding: 6px 12px;
+    transition-duration: 150ms;
+}
+
+.pomodoro-control-btn-custom:hover {
+    box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.12);
+}
+
+.pomodoro-control-btn-custom:active {
+    box-shadow: inset 0 0 0 100px rgba(0, 0, 0, 0.15);
 }

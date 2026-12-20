@@ -22,6 +22,7 @@ import {StatsTracker} from './statsTracker.js';
 import {TaskManager} from './taskManager.js';
 import {IdleMonitor} from './idleMonitor.js';
 
+const MAGNETIC_OFFSET = 3;
 
 // Duration adjustment menu item with +/- buttons and editable entry
 const DurationAdjustMenuItem = GObject.registerClass(
@@ -338,6 +339,8 @@ export const PomodoroIndicator = GObject.registerClass(
             this._awaitingReturn = false;
 
             this._useSystemTheme = this._settings.get_boolean('use-system-theme');
+            this._useCustomColors = this._settings.get_boolean('custom-colors-enabled');
+            this._textFollowsPointer = this._settings.get_boolean('text-follows-pointer');
 
             this._buildPanelButton();
 
@@ -428,11 +431,8 @@ export const PomodoroIndicator = GObject.registerClass(
                 x_expand: true,
                 x_align: Clutter.ActorAlign.CENTER,
             });
-            this._statusLabel = new St.Label({
-                text: 'Work',
-                style_class: this._useSystemTheme
-                    ? 'pomodoro-status-box-themed' : 'pomodoro-status-box',
-            });
+            this._statusLabel = new St.Label({text: 'Work'});
+            this._styleStatusLabel();
             statusBox.add_child(this._statusLabel);
             statusBoxItem.add_child(statusBox);
             this.menu.addMenuItem(statusBoxItem);
@@ -466,20 +466,12 @@ export const PomodoroIndicator = GObject.registerClass(
                 x_expand: true,
             });
 
-            this._startPauseBtn = new St.Button({
-                label: 'Start',
-                style_class: this._controlBtnClass(true),
-                x_expand: true,
-            });
+            this._startPauseBtn = this._createControlBtn('Start', true);
             this._startPauseBtn.connect('clicked', () => {
                 this._onStartPauseClicked();
             });
 
-            this._skipBtn = new St.Button({
-                label: 'Skip',
-                style_class: this._controlBtnClass(),
-                x_expand: true,
-            });
+            this._skipBtn = this._createControlBtn('Skip');
             this._skipBtn.connect('clicked', () => {
                 this._timer.skip();
             });
@@ -496,20 +488,12 @@ export const PomodoroIndicator = GObject.registerClass(
                 x_expand: true,
             });
 
-            this._resetBtn = new St.Button({
-                label: 'Reset',
-                style_class: this._controlBtnClass(),
-                x_expand: true,
-            });
+            this._resetBtn = this._createControlBtn('Reset');
             this._resetBtn.connect('clicked', () => {
                 this._timer.reset();
             });
 
-            this._fullResetBtn = new St.Button({
-                label: 'Reset All',
-                style_class: this._controlBtnClass(),
-                x_expand: true,
-            });
+            this._fullResetBtn = this._createControlBtn('Reset All');
             this._fullResetBtn.connect('clicked', () => {
                 this._sessionStarted = false;
                 this._settings.set_boolean('session-started', false);
@@ -581,11 +565,7 @@ export const PomodoroIndicator = GObject.registerClass(
 
             // Prefs button
             const prefsItem = new PopupMenu.PopupBaseMenuItem({reactive: false});
-            this._prefsBtn = new St.Button({
-                label: 'Settings / Stats / Tasks',
-                style_class: this._controlBtnClass(),
-                x_expand: true,
-            });
+            this._prefsBtn = this._createControlBtn('Settings / Stats / Tasks');
             this._prefsBtn.connect('clicked', () => {
                 this.menu.close();
                 this._extension.openPreferences();
@@ -666,11 +646,7 @@ export const PomodoroIndicator = GObject.registerClass(
                     x_expand: true,
                 });
 
-                const completeBtn = new St.Button({
-                    label: '✓ Complete',
-                    style_class: this._controlBtnClass(true),
-                    x_expand: true,
-                });
+                const completeBtn = this._createControlBtn('✓ Complete', true);
                 completeBtn.connect('clicked', () => {
                     this._taskManager.completeTask(currentTask.id);
                     this._updateTaskSection();
@@ -850,6 +826,26 @@ export const PomodoroIndicator = GObject.registerClass(
                 this._settings.connect('changed::use-system-theme', () => {
                     this._useSystemTheme = this._settings.get_boolean('use-system-theme');
                     this._applyTheme();
+                })
+            );
+            const onCustomColorsChanged = () => {
+                this._useCustomColors = this._settings.get_boolean('custom-colors-enabled');
+                this._applyTheme();
+            };
+            for (const key of [
+                'custom-colors-enabled',
+                'custom-pill-background',
+                'custom-pill-text',
+                'custom-button-background',
+                'custom-button-text',
+            ]) {
+                this._settingsSignals.push(
+                    this._settings.connect(`changed::${key}`, onCustomColorsChanged)
+                );
+            }
+            this._settingsSignals.push(
+                this._settings.connect('changed::text-follows-pointer', () => {
+                    this._textFollowsPointer = this._settings.get_boolean('text-follows-pointer');
                 })
             );
             this._settingsSignals.push(
@@ -1059,6 +1055,8 @@ export const PomodoroIndicator = GObject.registerClass(
         }
 
         _controlBtnClass(primary = false) {
+            if (this._useCustomColors)
+                return 'pomodoro-control-btn pomodoro-control-btn-custom';
             if (!this._useSystemTheme)
                 return 'pomodoro-control-btn';
             return primary
@@ -1066,16 +1064,86 @@ export const PomodoroIndicator = GObject.registerClass(
                 : 'button pomodoro-control-btn-themed';
         }
 
-        _applyTheme() {
-            this._statusLabel.style_class = this._useSystemTheme
-                ? 'pomodoro-status-box-themed' : 'pomodoro-status-box';
+        _customStyle(bgKey, fgKey) {
+            const bg = this._settings.get_string(bgKey);
+            const fg = this._settings.get_string(fgKey);
+            return `background-color: ${bg}; color: ${fg};`;
+        }
 
-            this._startPauseBtn.style_class = this._controlBtnClass(true);
+        _styleControlBtn(btn, primary = false) {
+            btn.style_class = this._controlBtnClass(primary);
+            const style = this._useCustomColors
+                ? this._customStyle('custom-button-background', 'custom-button-text')
+                : null;
+            btn.set_style(style);
+        }
+
+        _createControlBtn(label, primary = false) {
+            const btn = new St.Button({label, x_expand: true});
+            this._styleControlBtn(btn, primary);
+            this._addPressFeedback(btn);
+            this._addMagneticLabel(btn);
+            return btn;
+        }
+
+        _addPressFeedback(btn) {
+            btn.set_pivot_point(0.5, 0.5);
+            btn.connect('notify::pressed', () => {
+                const scale = btn.pressed ? 0.97 : 1;
+                btn.ease({
+                    scale_x: scale,
+                    scale_y: scale,
+                    duration: 120,
+                    mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                });
+            });
+        }
+
+        _addMagneticLabel(btn) {
+            btn.connect('motion-event', (actor, event) => {
+                if (!this._textFollowsPointer || !btn.hover || !St.Settings.get().enable_animations)
+                    return Clutter.EVENT_PROPAGATE;
+
+                const [, x, y] = btn.transform_stage_point(...event.get_coords());
+                btn.child.translation_x = (x / btn.width - 0.5) * 2 * MAGNETIC_OFFSET;
+                btn.child.translation_y = (y / btn.height - 0.5) * 2 * MAGNETIC_OFFSET;
+                return Clutter.EVENT_PROPAGATE;
+            });
+            btn.connect('notify::hover', () => {
+                if (btn.hover)
+                    return;
+
+                btn.child.ease({
+                    translation_x: 0,
+                    translation_y: 0,
+                    duration: 150,
+                    mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                });
+            });
+        }
+
+        _styleStatusLabel() {
+            if (this._useCustomColors) {
+                this._statusLabel.style_class = 'pomodoro-status-box';
+                this._statusLabel.set_style(
+                    this._customStyle('custom-pill-background', 'custom-pill-text')
+                );
+            } else {
+                this._statusLabel.style_class = this._useSystemTheme
+                    ? 'pomodoro-status-box-themed' : 'pomodoro-status-box';
+                this._statusLabel.set_style(null);
+            }
+        }
+
+        _applyTheme() {
+            this._styleStatusLabel();
+
+            this._styleControlBtn(this._startPauseBtn, true);
             const buttons = [
                 this._skipBtn, this._resetBtn, this._fullResetBtn, this._prefsBtn,
             ];
             for (const btn of buttons)
-                btn.style_class = this._controlBtnClass();
+                this._styleControlBtn(btn);
 
             this._updateTaskSection();
         }
