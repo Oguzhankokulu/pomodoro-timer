@@ -1180,7 +1180,7 @@ export const PomodoroIndicator = GObject.registerClass(
                 this._taskRebuildId = null;
             }
 
-            this._awayDialog?.close();
+            this._awayDialog?.destroy();
             this._awayDialog = null;
 
             this._idleMonitor?.destroy();
