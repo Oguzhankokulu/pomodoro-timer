@@ -31,8 +31,9 @@ export function createFocusPage(window, settings) {
 
     const pictureRow = new Adw.ActionRow({
         title: 'Picture',
-        subtitle: settings.get_string('focus-custom-wallpaper') || 'No picture selected',
+        use_markup: false,
     });
+    pictureRow.subtitle = settings.get_string('focus-custom-wallpaper') || 'No picture selected';
 
     const browseBtn = new Gtk.Button({
         label: 'Browse',

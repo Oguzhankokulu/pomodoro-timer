@@ -257,8 +257,9 @@ export function createSoundPickerRow(settings, key, title, window) {
     const currentPath = settings.get_string(key);
     const row = new Adw.ActionRow({
         title,
-        subtitle: currentPath ? currentPath.split('/').pop() : 'Default',
+        use_markup: false,
     });
+    row.subtitle = currentPath ? currentPath.split('/').pop() : 'Default';
 
     const browseBtn = new Gtk.Button({
         label: 'Browse',
