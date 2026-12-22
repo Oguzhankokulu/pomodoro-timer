@@ -9,14 +9,15 @@ export class StatsTracker {
 
     logSession(durationSeconds, taskId) {
         const now = new Date();
-        this._dataStore.load();
-        this._dataStore.getData().sessions.push({
+        const session = {
             date: toLocalDateString(now),
             startTime: now.toTimeString().split(' ')[0],
             durationSeconds,
-            taskId: taskId || null,
+            taskId,
+        };
+        return this._dataStore.update(({sessions}) => {
+            sessions.push(session);
         });
-        this._dataStore.save();
     }
 
     getWeekStats() {
@@ -173,9 +174,5 @@ export class StatsTracker {
 
     _sessions() {
         return this._dataStore.getData().sessions;
-    }
-
-    destroy() {
-        this._dataStore = null;
     }
 }

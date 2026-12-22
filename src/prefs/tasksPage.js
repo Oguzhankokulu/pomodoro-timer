@@ -11,6 +11,7 @@ const RING_SIZE = 72;
 const RING_WIDTH = 6;
 
 /**
+ * Builds the tasks page, which is rebuilt from the data file after a change.
  *
  * @param {Adw.PreferencesWindow} window
  * @param {import('gi://Gio').default.Settings} settings
@@ -61,16 +62,16 @@ export function createTasksPage(window, settings, dataStore, taskManager) {
         return row;
     };
 
-    const createDetails = (task, onChanged) => createDetailRows(task, fields => {
-        Object.assign(task, taskManager.updateTask(task.id, fields));
+    const createDetails = (task, onChanged) => createDetailRows(task, async fields => {
+        Object.assign(task, await taskManager.updateTask(task.id, fields));
         onChanged();
-    }, () => {
-        taskManager.deleteTask(task.id);
+    }, async () => {
+        await taskManager.deleteTask(task.id);
         refresh();
     });
 
-    const complete = task => {
-        taskManager.completeTask(task.id);
+    const complete = async task => {
+        await taskManager.completeTask(task.id);
         refresh();
     };
 
@@ -132,8 +133,8 @@ export function createTasksPage(window, settings, dataStore, taskManager) {
         return row;
     };
 
-    const refresh = () => {
-        dataStore.load();
+    const refresh = async () => {
+        await dataStore.load();
         for (const {group, row} of taskRows)
             group.remove(row);
         taskRows = [];
@@ -171,8 +172,8 @@ export function createTasksPage(window, settings, dataStore, taskManager) {
         }
     };
 
-    for (const row of createAddRows((title, fields) => {
-        taskManager.addTask(title, fields.difficulty, fields.pomodorosEstimated, fields.repeated);
+    for (const row of createAddRows(async (title, fields) => {
+        await taskManager.addTask(title, fields.difficulty, fields.pomodorosEstimated, fields.repeated);
         refresh();
     }))
         nextGroup.add(row);
@@ -185,10 +186,6 @@ export function createTasksPage(window, settings, dataStore, taskManager) {
     return page;
 }
 
-/**
- *
- * @param {(title: string, fields: any) => void} onAdd
- */
 function createAddRows(onAdd) {
     const entry = new Adw.EntryRow({title: 'Add a Task'});
     const difficultyRow = createDifficultyRow(TaskDefaults.DEFAULT_DIFFICULTY);
@@ -236,11 +233,6 @@ function createAddRows(onAdd) {
     return [entry, ...optionRows];
 }
 
-/**
- *
- * @param {any} task
- * @param {() => void} onComplete
- */
 function createCurrentCard(task, onComplete) {
     const box = new Gtk.Box({
         spacing: 18,
@@ -305,14 +297,6 @@ function createCurrentCard(task, onComplete) {
     return {card, editButton, update};
 }
 
-/**
- *
- * @param {any} cr
- * @param {number} width
- * @param {number} height
- * @param {number} progress
- * @param {Gdk.RGBA} color
- */
 function drawRing(cr, width, height, progress, color) {
     const radius = (Math.min(width, height) - RING_WIDTH) / 2;
     cr.translate(width / 2, height / 2);
@@ -332,12 +316,6 @@ function drawRing(cr, width, height, progress, color) {
     cr.$dispose();
 }
 
-/**
- *
- * @param {any} task
- * @param {(fields: object) => void} onChange
- * @param {() => void} onDelete
- */
 function createDetailRows(task, onChange, onDelete) {
     const nameRow = new Adw.EntryRow({
         title: 'Name',
@@ -374,10 +352,6 @@ function createDetailRows(task, onChange, onDelete) {
     return [nameRow, difficultyRow, estimateRow, repeatedRow, deleteRow];
 }
 
-/**
- *
- * @param {number} value
- */
 function createDifficultyRow(value) {
     return new Adw.SpinRow({
         title: 'Difficulty',
@@ -391,10 +365,6 @@ function createDifficultyRow(value) {
     });
 }
 
-/**
- *
- * @param {number} value
- */
 function createEstimateRow(value) {
     return new Adw.SpinRow({
         title: 'Pomodoros',
@@ -408,10 +378,6 @@ function createEstimateRow(value) {
     });
 }
 
-/**
- *
- * @param {boolean} active
- */
 function createRepeatedRow(active) {
     return new Adw.SwitchRow({
         title: 'Repeat',
@@ -420,27 +386,16 @@ function createRepeatedRow(active) {
     });
 }
 
-/**
- *
- * @param {any} task
- */
 function describeProgress(task) {
     const unit = task.pomodorosEstimated === 1 ? 'pomodoro' : 'pomodoros';
     return `${task.pomodorosCompleted} of ${task.pomodorosEstimated} ${unit}${task.repeated ? ', repeats' : ''}`;
 }
 
-/**
- *
- * @param {any} task
- */
 function describeCompleted(task) {
     const unit = task.pomodorosCompleted === 1 ? 'pomodoro' : 'pomodoros';
     return `${task.pomodorosCompleted} ${unit}, ${new Date(task.completedAt).toLocaleDateString()}`;
 }
 
-/**
- *
- */
 function loadStyles() {
     const cssProvider = new Gtk.CssProvider();
     cssProvider.load_from_string(`

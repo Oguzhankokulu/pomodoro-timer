@@ -18,10 +18,12 @@ const VALUE_FONT_SIZE = 10;
 const LABEL_GAP = 4;
 
 /**
+ * Builds the statistics page, which fills in once the data file is read.
  *
+ * @param {import('../dataStore.js').DataStore} dataStore
  * @param {import('../statsTracker.js').StatsTracker} statsTracker
  */
-export function createStatsPage(statsTracker) {
+export function createStatsPage(dataStore, statsTracker) {
     loadStyles();
 
     const page = new Adw.PreferencesPage({
@@ -29,20 +31,16 @@ export function createStatsPage(statsTracker) {
         icon_name: 'pomodoro-statistics-symbolic',
     });
 
-    const allTime = statsTracker.getAllTimeStats();
-    const taskStats = statsTracker.getTaskCompletionStats();
-    const efficiency = statsTracker.getEfficiency();
-
-    page.add(createOverviewGroup(allTime, taskStats));
-    page.add(createChartGroup(statsTracker));
-    page.add(createTasksGroup(taskStats, efficiency));
+    dataStore.load().then(() => {
+        const taskStats = statsTracker.getTaskCompletionStats();
+        page.add(createOverviewGroup(statsTracker.getAllTimeStats(), taskStats));
+        page.add(createChartGroup(statsTracker));
+        page.add(createTasksGroup(taskStats, statsTracker.getEfficiency()));
+    });
 
     return page;
 }
 
-/**
- * Register custom CSS rules for the statistics page.
- */
 function loadStyles() {
     const cssProvider = new Gtk.CssProvider();
     cssProvider.load_from_string(`
@@ -57,11 +55,6 @@ function loadStyles() {
     );
 }
 
-/**
- *
- * @param {{totalSessions: number, totalHours: number, currentStreak: number, bestStreak: number}} allTime
- * @param {{totalCompleted: number, avgDifficulty: number, avgPomodoros: number}} taskStats
- */
 function createOverviewGroup(allTime, taskStats) {
     const group = new Adw.PreferencesGroup();
     const grid = new Gtk.Grid({
@@ -87,12 +80,6 @@ function createOverviewGroup(allTime, taskStats) {
     return group;
 }
 
-/**
- *
- * @param {string} caption
- * @param {string} value
- * @param {string} detail
- */
 function createStatTile(caption, value, detail) {
     const box = new Gtk.Box({
         orientation: Gtk.Orientation.VERTICAL,
@@ -120,10 +107,6 @@ function createStatTile(caption, value, detail) {
     return box;
 }
 
-/**
- *
- * @param {import('../statsTracker.js').StatsTracker} statsTracker
- */
 function createChartGroup(statsTracker) {
     const group = new Adw.PreferencesGroup({title: 'Activity'});
     const periods = [
@@ -174,11 +157,6 @@ function createChartGroup(statsTracker) {
     return group;
 }
 
-/**
- *
- * @param {{label: string, suffix: string, entries: {label: string, value: number}[]}[]} periods
- * @param {Function} onSelect
- */
 function createPeriodSwitcher(periods, onSelect) {
     const box = new Gtk.Box({
         css_classes: ['linked'],
@@ -206,11 +184,6 @@ function createPeriodSwitcher(periods, onSelect) {
     return box;
 }
 
-/**
- *
- * @param {{totalCompleted: number, avgDifficulty: number, avgPomodoros: number}} taskStats
- * @param {number} efficiency
- */
 function createTasksGroup(taskStats, efficiency) {
     const group = new Adw.PreferencesGroup({title: 'Tasks'});
 
@@ -225,12 +198,6 @@ function createTasksGroup(taskStats, efficiency) {
     return group;
 }
 
-/**
- *
- * @param {string} title
- * @param {string} value
- * @param {string} [subtitle]
- */
 function createValueRow(title, value, subtitle) {
     const row = new Adw.ActionRow(subtitle ? {title, subtitle} : {title});
     row.add_suffix(new Gtk.Label({
@@ -241,15 +208,6 @@ function createValueRow(title, value, subtitle) {
     return row;
 }
 
-/**
- *
- * @param {Gtk.DrawingArea} area
- * @param {any} cr
- * @param {number} width
- * @param {number} height
- * @param {{label: string, value: number}[]} entries
- * @param {Gdk.RGBA} textColor
- */
 function drawChart(area, cr, width, height, entries, textColor) {
     const layout = area.create_pango_layout('');
     const fontDesc = layout.get_context().get_font_description().copy();
@@ -263,15 +221,6 @@ function drawChart(area, cr, width, height, entries, textColor) {
     cr.$dispose();
 }
 
-/**
- *
- * @param {any} cr
- * @param {Pango.Layout} layout
- * @param {Pango.FontDescription} fontDesc
- * @param {number} width
- * @param {number} height
- * @param {Gdk.RGBA} textColor
- */
 function drawEmptyState(cr, layout, fontDesc, width, height, textColor) {
     fontDesc.set_absolute_size(13 * Pango.SCALE);
     layout.set_font_description(fontDesc);
@@ -283,18 +232,6 @@ function drawEmptyState(cr, layout, fontDesc, width, height, textColor) {
     PangoCairo.show_layout(cr, layout);
 }
 
-/**
- *
- * @param {any} cr
- * @param {Pango.Layout} layout
- * @param {Pango.FontDescription} fontDesc
- * @param {number} width
- * @param {number} height
- * @param {{label: string, value: number}[]} entries
- * @param {number} maxVal
- * @param {Gdk.RGBA} accentColor
- * @param {Gdk.RGBA} textColor
- */
 function drawBars(cr, layout, fontDesc, width, height, entries, maxVal, accentColor, textColor) {
     const barCount = entries.length;
     const chartWidth = width - SIDE_PADDING * 2;
@@ -379,15 +316,6 @@ function drawBars(cr, layout, fontDesc, width, height, entries, maxVal, accentCo
     }
 }
 
-/**
- *
- * @param {any} cr
- * @param {number} x
- * @param {number} y
- * @param {number} width
- * @param {number} height
- * @param {number} radius
- */
 function fillRoundedTopRect(cr, x, y, width, height, radius) {
     const r = Math.min(radius, width / 2, height);
     cr.newSubPath();
@@ -401,14 +329,6 @@ function fillRoundedTopRect(cr, x, y, width, height, radius) {
     cr.fill();
 }
 
-/**
- *
- * @param {Pango.Layout} layout
- * @param {Pango.FontDescription} fontDesc
- * @param {string[]} texts
- * @param {number} maxWidth
- * @param {number} maxSize
- */
 function fitFontSize(layout, fontDesc, texts, maxWidth, maxSize) {
     let size = maxSize;
     while (size > MIN_FONT_SIZE) {
@@ -425,10 +345,6 @@ function fitFontSize(layout, fontDesc, texts, maxWidth, maxSize) {
     return MIN_FONT_SIZE;
 }
 
-/**
- *
- * @param {{label: string, totalMinutes: number}[]} entries
- */
 function toChartData(entries) {
     return entries.map(e => ({
         label: e.label,
@@ -436,18 +352,10 @@ function toChartData(entries) {
     }));
 }
 
-/**
- *
- * @param {number} count
- */
 function formatDays(count) {
     return `${count} ${count === 1 ? 'day' : 'days'}`;
 }
 
-/**
- *
- * @param {number} totalMinutes
- */
 function formatTotalDuration(totalMinutes) {
     if (totalMinutes < 60)
         return `${totalMinutes} min`;
@@ -456,10 +364,6 @@ function formatTotalDuration(totalMinutes) {
     return minutes > 0 ? `${hours} h ${minutes} min` : `${hours} h`;
 }
 
-/**
- *
- * @param {number} minutes
- */
 function formatBarValue(minutes) {
     if (minutes < 60)
         return `${minutes}m`;

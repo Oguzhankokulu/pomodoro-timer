@@ -15,7 +15,6 @@ export default class PomodoroPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
         const dataStore = new DataStore(this.metadata.uuid);
-        dataStore.load();
         const statsTracker = new StatsTracker(dataStore);
         const taskManager = new TaskManager(dataStore, settings);
 
@@ -25,7 +24,7 @@ export default class PomodoroPreferences extends ExtensionPreferences {
         window.set_default_size(600, 800);
         window.add(createBehaviorPage(window, settings));
         window.add(createFocusPage(window, settings));
-        window.add(createStatsPage(statsTracker));
+        window.add(createStatsPage(dataStore, statsTracker));
         window.add(createTasksPage(window, settings, dataStore, taskManager));
         window.add(createAppearancePage(settings));
         window.add(createAboutPage(window, this.metadata, this.dir));

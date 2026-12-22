@@ -29,7 +29,6 @@ export class TaskSection extends PopupMenu.PopupMenuSection {
         const currentTask = this._taskManager.getCurrentTask();
 
         if (currentTask) {
-            // Task info row
             const taskInfoItem = new PopupMenu.PopupBaseMenuItem({
                 reactive: false,
                 style_class: 'pomodoro-menu-row',
@@ -46,7 +45,6 @@ export class TaskSection extends PopupMenu.PopupMenuSection {
             });
             completeBtn.connect('clicked', () => {
                 this._taskManager.completeTask(currentTask.id);
-                this.queueRebuild();
             });
             taskInfoBox.add_child(completeBtn);
 
@@ -70,7 +68,6 @@ export class TaskSection extends PopupMenu.PopupMenuSection {
             this.addMenuItem(taskInfoItem);
         }
 
-        // Change/select task submenu
         const activeTasks = this._taskManager.getActiveTasks();
         if (activeTasks.length > 0) {
             const changeLabel = currentTask ? 'Change Task' : 'Select Task';
@@ -88,7 +85,6 @@ export class TaskSection extends PopupMenu.PopupMenuSection {
 
                 taskItem.connect('activate', () => {
                     this._taskManager.setCurrentTask(task.id);
-                    this.queueRebuild();
                 });
                 changeItem.menu.addMenuItem(taskItem);
             }
@@ -98,7 +94,6 @@ export class TaskSection extends PopupMenu.PopupMenuSection {
                 const clearItem = new PopupMenu.PopupMenuItem('No Task');
                 clearItem.connect('activate', () => {
                     this._taskManager.setCurrentTask('');
-                    this.queueRebuild();
                 });
                 changeItem.menu.addMenuItem(clearItem);
             }
