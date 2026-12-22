@@ -66,6 +66,26 @@ export function createSwitchRow(settings, key, title, subtitle) {
 }
 
 /**
+ * Creates a row that opens a web page.
+ *
+ * @param {Adw.PreferencesWindow} window
+ * @param {string} title
+ * @param {string} uri
+ * @param {string} [subtitle]
+ */
+export function createLinkRow(window, title, uri, subtitle = '') {
+    const row = new Adw.ActionRow({title, subtitle, activatable: true});
+    row.add_suffix(new Gtk.Image({
+        icon_name: 'adw-external-link-symbolic',
+        valign: Gtk.Align.CENTER,
+    }));
+    row.connect('activated', () => {
+        new Gtk.UriLauncher({uri}).launch(window, null, null);
+    });
+    return row;
+}
+
+/**
  * Creates a color button for a setting that stores the color as text.
  *
  * @param {Gio.Settings} settings
