@@ -89,7 +89,7 @@ It lives in your top panel and gives you a progress-ring timer, task management,
 
 ### Focus Mode
 
-- **Wallpaper Switching** — Automatically change your wallpaper to a picture you choose during work sessions
+- **Wallpaper Switching** — Automatically change your wallpaper to a picture you choose during work sessions. The wallpapers from earlier versions are in [`wallpapers`](wallpapers).
 - **Do Not Disturb** — Suppress notification banners during focus
 - **Mute Sounds** — Silence system event sounds while working
 

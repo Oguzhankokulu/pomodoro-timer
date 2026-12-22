@@ -1,6 +1,6 @@
 import Adw from 'gi://Adw';
 import Gtk from 'gi://Gtk';
-import {createSwitchRow, pickFile} from './rows.js';
+import {createLinkRow, createSwitchRow, pickFile} from './rows.js';
 
 /**
  * Builds the page for what changes on the desktop during work sessions.
@@ -49,6 +49,15 @@ export function createFocusPage(window, settings) {
     pictureRow.add_suffix(browseBtn);
     pictureRow.activatable_widget = browseBtn;
     wallpaperGroup.add(pictureRow);
+
+    wallpaperGroup.add(
+        createLinkRow(
+            window,
+            'Earlier Wallpapers',
+            'https://github.com/Oguzhankokulu/pomodoro-timer/tree/main/wallpapers',
+            'No longer built in, but you can download them from GitHub'
+        )
+    );
 
     const distractionGroup = new Adw.PreferencesGroup({
         title: 'Notifications',

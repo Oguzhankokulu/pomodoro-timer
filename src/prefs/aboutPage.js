@@ -1,6 +1,7 @@
 import Adw from 'gi://Adw';
 import Gdk from 'gi://Gdk';
 import Gtk from 'gi://Gtk';
+import {createLinkRow} from './rows.js';
 
 /**
  * Builds the page with the links, the support card and the QR code.
@@ -149,16 +150,4 @@ function loadStyles() {
         cssProvider,
         Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
     );
-}
-
-function createLinkRow(window, title, uri) {
-    const row = new Adw.ActionRow({title, activatable: true});
-    row.add_suffix(new Gtk.Image({
-        icon_name: 'adw-external-link-symbolic',
-        valign: Gtk.Align.CENTER,
-    }));
-    row.connect('activated', () => {
-        new Gtk.UriLauncher({uri}).launch(window, null, null);
-    });
-    return row;
 }
