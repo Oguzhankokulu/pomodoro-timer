@@ -1,6 +1,6 @@
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
-import Gst from 'gi://Gst?version=1.0';
+import Gst from 'gi://Gst';
 
 const SOUND_FILES = {
     START: {file: 'start.ogg', customKey: 'custom-start-sound'},
