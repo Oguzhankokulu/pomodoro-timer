@@ -7,7 +7,6 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {DurationLimits} from './constants.js';
 import {formatTime} from './utils.js';
 
-// Duration adjustment menu item with +/- buttons and editable entry
 export class DurationAdjustMenuItem extends PopupMenu.PopupBaseMenuItem {
     static {
         GObject.registerClass({GTypeName: 'PomodoroTimerDurationAdjustMenuItem'}, this);
@@ -58,7 +57,6 @@ export class DurationAdjustMenuItem extends PopupMenu.PopupBaseMenuItem {
         this._durationBtn.set_child(this._durationLabel);
         this._durationBtn.connect('clicked', () => this._startEditing());
 
-        // Hidden entry for editing
         this._entry = new St.Entry({
             style_class: 'pomodoro-duration-entry',
             visible: false,
@@ -136,7 +134,6 @@ export class DurationAdjustMenuItem extends PopupMenu.PopupBaseMenuItem {
             return null;
         }
 
-        // Just minutes
         const minsMatch = text.match(/^(\d{1,2})$/);
         if (minsMatch) {
             const mins = parseInt(minsMatch[1], 10);
@@ -180,7 +177,6 @@ export class DurationAdjustMenuItem extends PopupMenu.PopupBaseMenuItem {
     }
 }
 
-// Interval count adjustment menu item with +/- buttons
 export class IntervalCountMenuItem extends PopupMenu.PopupBaseMenuItem {
     static {
         GObject.registerClass({GTypeName: 'PomodoroTimerIntervalCountMenuItem'}, this);
