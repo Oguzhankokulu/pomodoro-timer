@@ -10,15 +10,6 @@ export const IntervalType = Object.freeze({
     LONG_BREAK: 'long-break',
 });
 
-export const WallpaperOption = Object.freeze({
-    ANIME: 'anime',
-    CLOUDSCAPE: 'cloudscape',
-    DARK_ACADEMIA: 'dark-academia',
-    FOREST: 'forest',
-    MINECRAFT: 'minecraft',
-    CUSTOM: 'custom',
-});
-
 export const DurationLimits = Object.freeze({
     STEP: 30,
     MIN: 30,

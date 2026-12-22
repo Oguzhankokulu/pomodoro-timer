@@ -37,7 +37,7 @@ export class PomodoroIndicator extends PanelMenu.Button {
         this._timer = new PomodoroTimer(settings);
         this._soundManager = new SoundManager(extensionPath, settings);
         this._suspendInhibitor = new SuspendInhibitor(settings);
-        this._focusModeManager = new FocusModeManager(settings, extensionPath);
+        this._focusModeManager = new FocusModeManager(settings);
         this._dataStore = new DataStore(uuid);
         this._statsTracker = new StatsTracker(this._dataStore);
         this._taskManager = new TaskManager(this._dataStore, settings);

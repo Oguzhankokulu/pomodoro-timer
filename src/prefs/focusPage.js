@@ -24,41 +24,14 @@ export function createFocusPage(window, settings) {
             settings,
             'focus-wallpaper-enabled',
             'Change Wallpaper',
-            'Switch to a focus wallpaper during work sessions'
+            'Switch to your chosen picture during work sessions'
         )
     );
     page.add(wallpaperGroup);
 
-    const wallpaperModel = new Gtk.StringList();
-    wallpaperModel.append('Anime');
-    wallpaperModel.append('Cloudscape');
-    wallpaperModel.append('Dark Academia');
-    wallpaperModel.append('Forest');
-    wallpaperModel.append('Minecraft');
-    wallpaperModel.append('Custom Image');
-
-    const wallpaperOptionMap = ['anime', 'cloudscape', 'dark-academia', 'forest', 'minecraft', 'custom'];
-    const wallpaperRow = new Adw.ComboRow({
-        title: 'Wallpaper',
-        subtitle: 'Select a focus wallpaper',
-        model: wallpaperModel,
-    });
-
-    const currentOption = settings.get_string('focus-wallpaper-option');
-    const currentIdx = wallpaperOptionMap.indexOf(currentOption);
-    if (currentIdx >= 0)
-        wallpaperRow.selected = currentIdx;
-
-    wallpaperRow.connect('notify::selected', () => {
-        const idx = wallpaperRow.selected;
-        if (idx >= 0 && idx < wallpaperOptionMap.length)
-            settings.set_string('focus-wallpaper-option', wallpaperOptionMap[idx]);
-    });
-    wallpaperGroup.add(wallpaperRow);
-
-    const customPathRow = new Adw.ActionRow({
-        title: 'Custom Image',
-        subtitle: settings.get_string('focus-custom-wallpaper') || 'No file selected',
+    const pictureRow = new Adw.ActionRow({
+        title: 'Picture',
+        subtitle: settings.get_string('focus-custom-wallpaper') || 'No picture selected',
     });
 
     const browseBtn = new Gtk.Button({
@@ -70,17 +43,12 @@ export function createFocusPage(window, settings) {
             'image/png', 'image/jpeg', 'image/webp',
         ], path => {
             settings.set_string('focus-custom-wallpaper', path);
-            customPathRow.subtitle = path;
+            pictureRow.subtitle = path;
         });
     });
-    customPathRow.add_suffix(browseBtn);
-    customPathRow.activatable_widget = browseBtn;
-
-    customPathRow.visible = wallpaperOptionMap[wallpaperRow.selected] === 'custom';
-    wallpaperRow.connect('notify::selected', () => {
-        customPathRow.visible = wallpaperOptionMap[wallpaperRow.selected] === 'custom';
-    });
-    wallpaperGroup.add(customPathRow);
+    pictureRow.add_suffix(browseBtn);
+    pictureRow.activatable_widget = browseBtn;
+    wallpaperGroup.add(pictureRow);
 
     const distractionGroup = new Adw.PreferencesGroup({
         title: 'Notifications',

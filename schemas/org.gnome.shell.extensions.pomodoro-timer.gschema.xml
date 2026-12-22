@@ -143,16 +143,10 @@
       <description>Switch to a focus wallpaper during work sessions</description>
     </key>
     
-    <key name="focus-wallpaper-option" type="s">
-      <default>'dark-academia'</default>
-      <summary>Focus wallpaper option</summary>
-      <description>Which wallpaper to use: anime, cloudscape, dark-academia, forest, minecraft, or custom</description>
-    </key>
-    
     <key name="focus-custom-wallpaper" type="s">
       <default>''</default>
-      <summary>Custom focus wallpaper path</summary>
-      <description>File path for custom focus wallpaper</description>
+      <summary>Focus wallpaper path</summary>
+      <description>File path of the picture to use during work sessions</description>
     </key>
     
     <key name="focus-dnd-enabled" type="b">

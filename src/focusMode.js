@@ -1,21 +1,8 @@
 import Gio from 'gi://Gio';
-import GLib from 'gi://GLib';
-import {WallpaperOption} from './constants.js';
-
-const WALLPAPER_FILES = {
-    [WallpaperOption.ANIME]: 'anime.jpg',
-    [WallpaperOption.CLOUDSCAPE]: 'cloudscape.jpg',
-    [WallpaperOption.DARK_ACADEMIA]: 'dark-academia.jpg',
-    [WallpaperOption.FOREST]: 'forest.jpg',
-    [WallpaperOption.MINECRAFT]: 'minecraft.jpg',
-};
 
 export class FocusModeManager {
-    constructor(settings, extensionPath) {
+    constructor(settings) {
         this._settings = settings;
-        this._wallpapersDir = GLib.build_filenamev([
-            extensionPath, 'assets', 'wallpapers',
-        ]);
         this._isActive = false;
 
         this._savedWallpaperUri = null;
@@ -126,25 +113,12 @@ export class FocusModeManager {
     }
 
     _getWallpaperUri() {
-        const option = this._settings.get_string('focus-wallpaper-option');
-
-        if (option === WallpaperOption.CUSTOM) {
-            const customPath = this._settings.get_string('focus-custom-wallpaper');
-            if (customPath) {
-                const file = Gio.File.new_for_path(customPath);
-                if (file.query_exists(null))
-                    return file.get_uri();
-            }
+        const path = this._settings.get_string('focus-custom-wallpaper');
+        if (!path)
             return null;
-        }
 
-        const filename = WALLPAPER_FILES[option];
-        if (filename) {
-            const path = GLib.build_filenamev([this._wallpapersDir, filename]);
-            return Gio.File.new_for_path(path).get_uri();
-        }
-
-        return null;
+        const file = Gio.File.new_for_path(path);
+        return file.query_exists(null) ? file.get_uri() : null;
     }
 
     destroy() {
