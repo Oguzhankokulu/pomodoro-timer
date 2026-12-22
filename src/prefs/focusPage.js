@@ -3,6 +3,7 @@ import Gtk from 'gi://Gtk';
 import {createSwitchRow, pickFile} from './rows.js';
 
 /**
+ * Builds the page for what changes on the desktop during work sessions.
  *
  * @param {Adw.PreferencesWindow} window
  * @param {import('gi://Gio').default.Settings} settings
@@ -13,7 +14,6 @@ export function createFocusPage(window, settings) {
         icon_name: 'pomodoro-focus-symbolic',
     });
 
-    // Wallpaper Group
     const wallpaperGroup = new Adw.PreferencesGroup({
         title: 'Wallpaper',
         description: 'Change wallpaper during work sessions',
@@ -56,7 +56,6 @@ export function createFocusPage(window, settings) {
     });
     wallpaperGroup.add(wallpaperRow);
 
-    // Custom wallpaper path row
     const customPathRow = new Adw.ActionRow({
         title: 'Custom Image',
         subtitle: settings.get_string('focus-custom-wallpaper') || 'No file selected',
@@ -77,14 +76,12 @@ export function createFocusPage(window, settings) {
     customPathRow.add_suffix(browseBtn);
     customPathRow.activatable_widget = browseBtn;
 
-    // Only show custom path row when "Custom Image" is selected
     customPathRow.visible = wallpaperOptionMap[wallpaperRow.selected] === 'custom';
     wallpaperRow.connect('notify::selected', () => {
         customPathRow.visible = wallpaperOptionMap[wallpaperRow.selected] === 'custom';
     });
     wallpaperGroup.add(customPathRow);
 
-    // Distraction Control Group
     const distractionGroup = new Adw.PreferencesGroup({
         title: 'Notifications',
         description: 'Control system notifications during work sessions',
@@ -116,7 +113,6 @@ export function createFocusPage(window, settings) {
         )
     );
 
-    // Task Automation Group
     const automationGroup = new Adw.PreferencesGroup({
         title: 'Task Automation',
         description: 'Automatically manage task completion',

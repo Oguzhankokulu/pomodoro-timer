@@ -22,6 +22,7 @@ export function onSettingChanged(window, settings, key, callback) {
 }
 
 /**
+ * Lets the user choose a file and passes its path to onPicked.
  *
  * @param {Adw.PreferencesWindow} window
  * @param {string} title
@@ -48,6 +49,7 @@ export function pickFile(window, title, filterName, mimeTypes, onPicked) {
 }
 
 /**
+ * Creates a switch for a boolean setting.
  *
  * @param {Gio.Settings} settings
  * @param {string} key
@@ -64,6 +66,7 @@ export function createSwitchRow(settings, key, title, subtitle) {
 }
 
 /**
+ * Creates a color button for a setting that stores the color as text.
  *
  * @param {Gio.Settings} settings
  * @param {string} key
@@ -88,6 +91,7 @@ export function createColorRow(settings, key, title) {
 }
 
 /**
+ * Creates a slider in percent for a volume stored from 0 to 1.
  *
  * @param {Adw.PreferencesWindow} window
  * @param {Gio.Settings} settings
@@ -114,6 +118,7 @@ export function createVolumeRow(window, settings, key, title, subtitle) {
 }
 
 /**
+ * Creates minute and second fields for a setting stored in seconds.
  *
  * @param {Gio.Settings} settings
  * @param {string} key
@@ -184,6 +189,7 @@ export function createDurationRow(settings, key, title, window) {
 }
 
 /**
+ * Creates the field for the number of work sessions before a long break.
  *
  * @param {Gio.Settings} settings
  * @param {Adw.PreferencesWindow} window
@@ -208,11 +214,6 @@ export function createIntervalCountRow(settings, window) {
     return row;
 }
 
-/**
- *
- * @param {Gio.Settings} settings
- * @param {string} key
- */
 function createResetButton(settings, key) {
     const button = new Gtk.Button({
         icon_name: 'edit-clear-symbolic',
@@ -225,6 +226,7 @@ function createResetButton(settings, key) {
 }
 
 /**
+ * Creates a row that picks a custom sound or goes back to the default one.
  *
  * @param {Gio.Settings} settings
  * @param {string} key
@@ -268,6 +270,7 @@ export function createSoundPickerRow(settings, key, title, window) {
 }
 
 /**
+ * Creates a row that records a new keyboard shortcut.
  *
  * @param {Gio.Settings} settings
  * @param {string} key
@@ -346,12 +349,6 @@ export function createKeybindingRow(settings, key, title) {
     return row;
 }
 
-/**
- *
- * @param {number} mask
- * @param {number} keycode
- * @param {number} keyval
- */
 function isValidBinding(mask, keycode, keyval) {
     if (mask === 0)
         return false;
@@ -367,10 +364,6 @@ function isValidBinding(mask, keycode, keyval) {
     return true;
 }
 
-/**
- *
- * @param {number} keyval
- */
 function isKeyvalForbidden(keyval) {
     return [
         Gdk.KEY_Home, Gdk.KEY_Left, Gdk.KEY_Up, Gdk.KEY_Right,

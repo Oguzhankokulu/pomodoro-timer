@@ -1,16 +1,14 @@
-// Suspend Inhibitor for Pomodoro Timer
-// Uses DBus org.gnome.SessionManager to prevent auto-suspend
 import Gio from 'gi://Gio';
 
-// Inhibit flags
-const INHIBIT_SUSPEND = 4; // Inhibit suspending the session or computer
-const INHIBIT_IDLE = 8; // Inhibit the session being marked as idle
+// Flags of org.gnome.SessionManager.Inhibit
+const INHIBIT_SUSPEND = 4;
+const INHIBIT_IDLE = 8;
 
 export class SuspendInhibitor {
     constructor(settings) {
         this._settings = settings;
-        this._inhibitorCookie = null;
-        this._isInhibited = false;
+        this._active = false;
+        this._cookie = null;
 
         const DBusSessionManagerIface = `<node>
             <interface name="org.gnome.SessionManager">
@@ -38,48 +36,38 @@ export class SuspendInhibitor {
         );
     }
 
-    get enabled() {
-        return this._settings.get_boolean('suspend-inhibitor-enabled');
-    }
-
-    get isInhibited() {
-        return this._isInhibited;
-    }
-
     inhibit() {
-        if (!this.enabled || this._isInhibited)
+        if (this._active || !this._settings.get_boolean('suspend-inhibitor-enabled'))
             return;
 
+        this._active = true;
         this._sessionManager.InhibitRemote(
             'pomodoro-timer',
             0,
             'Pomodoro Timer is running',
             INHIBIT_IDLE | INHIBIT_SUSPEND,
-            (cookie, error) => {
+            (result, error) => {
                 if (error) {
                     console.error(`Pomodoro: Failed to add inhibitor: ${error.message}`);
+                    this._active = false;
                     return;
                 }
-                this._inhibitorCookie = cookie;
-                this._isInhibited = true;
+                // The timer may have stopped before this reply arrived
+                const [cookie] = result;
+                if (this._active && this._cookie === null)
+                    this._cookie = cookie;
+                else
+                    this._sessionManager.UninhibitRemote(cookie);
             }
         );
     }
 
     uninhibit() {
-        if (!this._isInhibited || this._inhibitorCookie === null)
+        this._active = false;
+        if (this._cookie === null)
             return;
 
-        try {
-            this._sessionManager.UninhibitRemote(this._inhibitorCookie);
-            this._inhibitorCookie = null;
-            this._isInhibited = false;
-        } catch (e) {
-            console.error(`Pomodoro: Failed to remove inhibitor: ${e.message}`);
-        }
-    }
-
-    destroy() {
-        this.uninhibit();
+        this._sessionManager.UninhibitRemote(this._cookie);
+        this._cookie = null;
     }
 }

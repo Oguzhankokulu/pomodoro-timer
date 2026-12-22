@@ -1,4 +1,3 @@
-// Panel Indicator for Pomodoro Timer
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
@@ -34,14 +33,12 @@ export class PomodoroIndicator extends PanelMenu.Button {
         super(0.5, 'Pomodoro Timer');
         this._settings = settings;
         this._extensionPath = extensionPath;
-        this._uuid = uuid;
         this._extension = extension;
         this._timer = new PomodoroTimer(settings);
         this._soundManager = new SoundManager(extensionPath, settings);
         this._suspendInhibitor = new SuspendInhibitor(settings);
         this._focusModeManager = new FocusModeManager(settings, extensionPath);
         this._dataStore = new DataStore(uuid);
-        this._dataStore.load();
         this._statsTracker = new StatsTracker(this._dataStore);
         this._taskManager = new TaskManager(this._dataStore, settings);
         this._sessionStarted = false;
@@ -55,16 +52,17 @@ export class PomodoroIndicator extends PanelMenu.Button {
 
         this._buildPanelButton();
 
-        // Clear default click gesture to allow vfunc_event to handle mouse events
-        // This is required for GNOME 49+ where ClutterClickGesture intercepts button events
+        // GNOME 49 and later handle clicks in a gesture, before vfunc_event sees them
         this.clear_actions();
 
         this._buildMenu();
         this._updateAccent();
         this._connectTimerSignals();
         this._connectSettingsSignals();
+        this._dataStore.onLoaded = () => this._taskSection.queueRebuild();
+        this._dataStore.load();
 
-        // Reload data from disk when popup opens (syncs with prefs changes)
+        // The preferences window may have changed the tasks
         const menu = /** @type {PopupMenu.PopupMenu} */ (this.menu);
         this._menuOpenId = menu.connect('open-state-changed', (_menu, isOpen) => {
             this._animations.squish(this._icon);
@@ -72,11 +70,10 @@ export class PomodoroIndicator extends PanelMenu.Button {
                 this._updateMenuMode();
                 this._updateMenuTimer();
                 this._dataStore.load();
-                this._taskSection.queueRebuild();
             }
         });
 
-        // Restore session started flag for screen lock persistence
+        // The session continues after the screen lock
         this._sessionStarted = this._settings.get_boolean('session-started');
 
         this._updateUI();
@@ -87,19 +84,19 @@ export class PomodoroIndicator extends PanelMenu.Button {
         if (event.type() === Clutter.EventType.BUTTON_PRESS) {
             const button = event.get_button();
 
-            // Left click (button 1) - Toggle menu
+            // Left click
             if (button === 1) {
                 this.menu.toggle();
                 return Clutter.EVENT_STOP;
             }
 
-            // Right click (button 3) - Start/Pause
+            // Right click
             if (button === 3) {
                 this._onStartPauseClicked();
                 return Clutter.EVENT_STOP;
             }
 
-            // Middle click (button 2) - Skip
+            // Middle click
             if (button === 2) {
                 this._timer.skip();
                 return Clutter.EVENT_STOP;
@@ -145,7 +142,6 @@ export class PomodoroIndicator extends PanelMenu.Button {
         const menu = /** @type {PopupMenu.PopupMenu} */ (this.menu);
         menu.box.add_style_class_name('pomodoro-menu');
 
-        // Timer
         const timerItem = new PopupMenu.PopupBaseMenuItem({
             reactive: false,
             style_class: 'pomodoro-menu-row',
@@ -199,7 +195,6 @@ export class PomodoroIndicator extends PanelMenu.Button {
         timerItem.add_child(timerBox);
         menu.addMenuItem(timerItem);
 
-        // Controls
         const controlsItem = new PopupMenu.PopupBaseMenuItem({
             reactive: false,
             style_class: 'pomodoro-menu-row',
@@ -256,7 +251,6 @@ export class PomodoroIndicator extends PanelMenu.Button {
         this._buttons.addMagnetism(fullResetItem);
         menu.addMenuItem(fullResetItem);
 
-        // Current task section
         this._taskSeparator = new PopupMenu.PopupSeparatorMenuItem();
         menu.addMenuItem(this._taskSeparator);
         this._taskSection = new TaskSection(this._taskManager, this._buttons);
@@ -264,7 +258,6 @@ export class PomodoroIndicator extends PanelMenu.Button {
 
         menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 
-        // Duration adjustments
         this._lengthsItem = new PopupMenu.PopupSubMenuMenuItem('Session Lengths');
         for (const [label, key, defaultValue] of [
             ['Work:', 'work-duration', 1500],
@@ -338,6 +331,13 @@ export class PomodoroIndicator extends PanelMenu.Button {
             this._focusModeManager.deactivate();
     }
 
+    async _countPomodoro(taskId) {
+        const autoComplete = this._settings.get_boolean('auto-complete-tasks');
+        const task = await this._taskManager.countPomodoro(taskId, autoComplete);
+        if (task?.completedAt && this._settings.get_boolean('notify-enabled'))
+            Main.notify('Pomodoro Timer', `Task "${task.title}" completed!`);
+    }
+
     _onIntervalCompleted(intervalType) {
         this._soundManager.playCompleteSound();
         if (intervalType === IntervalType.WORK) {
@@ -345,18 +345,8 @@ export class PomodoroIndicator extends PanelMenu.Button {
             const taskId = currentTask ? currentTask.id : null;
             const dur = this._settings.get_int('work-duration');
             this._statsTracker.logSession(dur, taskId);
-            if (taskId) {
-                this._taskManager.incrementPomodoro(taskId);
-                if (this._settings.get_boolean('auto-complete-tasks')) {
-                    const task = this._taskManager.getCurrentTask();
-                    if (task && !task.repeated && task.pomodorosCompleted >= task.pomodorosEstimated) {
-                        this._taskManager.completeTask(taskId);
-                        if (this._settings.get_boolean('notify-enabled'))
-                            Main.notify('Pomodoro Timer', `Task "${task.title}" completed!`);
-                    }
-                }
-            }
-            this._taskSection.queueRebuild();
+            if (taskId)
+                this._countPomodoro(taskId);
 
             if (this._settings.get_boolean('notify-enabled')) {
                 const total = this._settings.get_int('intervals-per-set');
@@ -388,10 +378,7 @@ export class PomodoroIndicator extends PanelMenu.Button {
             'changed::show-timer-always', updateUI,
             'changed::intervals-per-set', () => this._updateMenuTimer(),
             'changed::compact-menu', () => this._updateMenuMode(),
-            'changed::current-task-id', () => {
-                this._dataStore.load();
-                this._taskSection.queueRebuild();
-            },
+            'changed::current-task-id', () => this._dataStore.load(),
             'changed::use-system-theme', updateTheme,
             'changed::custom-colors-enabled', updateTheme,
             'changed::custom-ring-color', updateTheme,
@@ -416,7 +403,6 @@ export class PomodoroIndicator extends PanelMenu.Button {
             this._soundManager.stopTickLoop();
     }
 
-    // --- Idle Detection ---
 
     _shouldMonitorIdle() {
         return this._settings.get_boolean('idle-detection-enabled') &&
@@ -495,7 +481,6 @@ export class PomodoroIndicator extends PanelMenu.Button {
         this._awayDialog.open();
     }
 
-    // Public methods for keybinding actions
     toggleTimer() {
         this._onStartPauseClicked();
     }
@@ -542,7 +527,6 @@ export class PomodoroIndicator extends PanelMenu.Button {
             this._animations.pop(this._sessionLabel);
         }
 
-        // Panel visibility based on settings and session state
         const showIcon = this._settings.get_boolean('show-icon');
         const showTimerAlways = this._settings.get_boolean('show-timer-always');
 
@@ -606,7 +590,6 @@ export class PomodoroIndicator extends PanelMenu.Button {
         this._icon.remove_style_class_name('pomodoro-break');
         this._icon.remove_style_class_name('pomodoro-paused');
 
-        // Swap icon based on interval type
         const iconName =
     intervalType === IntervalType.WORK ? 'fruit.png' : 'coffee.png';
         if (this._iconName !== iconName) {
@@ -669,20 +652,16 @@ export class PomodoroIndicator extends PanelMenu.Button {
         this._soundManager?.destroy();
         this._soundManager = null;
 
-        this._suspendInhibitor?.destroy();
+        this._suspendInhibitor.uninhibit();
         this._suspendInhibitor = null;
 
         this._focusModeManager?.destroy();
         this._focusModeManager = null;
 
-        this._taskManager?.destroy();
-        this._taskManager = null;
-
-        this._statsTracker?.destroy();
-        this._statsTracker = null;
-
-        this._dataStore?.destroy();
+        this._dataStore.onLoaded = null;
         this._dataStore = null;
+        this._taskManager = null;
+        this._statsTracker = null;
 
         this._animations?.destroy();
         this._animations = null;

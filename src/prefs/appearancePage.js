@@ -5,6 +5,7 @@ import Gtk from 'gi://Gtk';
 import {createColorRow, createSwitchRow} from './rows.js';
 
 /**
+ * Builds the page for the panel button, the colors and the animations.
  *
  * @param {Gio.Settings} settings
  */
@@ -14,7 +15,6 @@ export function createAppearancePage(settings) {
         icon_name: 'applications-graphics-symbolic',
     });
 
-    // Panel Group
     const panelGroup = new Adw.PreferencesGroup({
         title: 'Panel Button',
         description: 'Configure panel button appearance',
@@ -35,7 +35,6 @@ export function createAppearancePage(settings) {
         'Show the timer and primary controls in the panel menu'
     ));
 
-    // Theme Group
     const themeGroup = new Adw.PreferencesGroup({
         title: 'Theme',
         description: 'Configure extension colors',
@@ -99,7 +98,6 @@ export function createAppearancePage(settings) {
             systemThemeRow.active = false;
     });
 
-    // Animations Group
     const animationsGroup = new Adw.PreferencesGroup({
         title: 'Animations',
         description: 'Needs animations turned on in your system settings',

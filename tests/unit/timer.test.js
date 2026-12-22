@@ -1,6 +1,6 @@
 import {test, assert, assertEqual, freshSettings, until, run} from './harness.js';
 import {PomodoroTimer} from '../../src/timer.js';
-import {TimerState, IntervalType, DefaultDurations, Defaults} from '../../src/constants.js';
+import {TimerState, IntervalType} from '../../src/constants.js';
 
 test('initializes idle on a work interval with default settings', () => {
     const settings = freshSettings();
@@ -8,10 +8,10 @@ test('initializes idle on a work interval with default settings', () => {
     try {
         assertEqual(timer.state, TimerState.IDLE);
         assertEqual(timer.intervalType, IntervalType.WORK);
-        assertEqual(timer.remainingTime, DefaultDurations.WORK);
-        assertEqual(timer.duration, DefaultDurations.WORK);
+        assertEqual(timer.remainingTime, 1500);
+        assertEqual(timer.duration, 1500);
         assertEqual(timer.completedWorkIntervals, 0);
-        assertEqual(timer.intervalsPerSet, Defaults.INTERVALS_PER_SET);
+        assertEqual(timer.intervalsPerSet, 4);
     } finally {
         timer.destroy();
     }
@@ -60,7 +60,7 @@ test('reset restores current interval duration without clearing set progress', (
 
         assertEqual(timer.state, TimerState.IDLE);
         assertEqual(timer.intervalType, IntervalType.SHORT_BREAK);
-        assertEqual(timer.remainingTime, DefaultDurations.SHORT_BREAK);
+        assertEqual(timer.remainingTime, 300);
         assertEqual(timer.completedWorkIntervals, 1);
     } finally {
         timer.destroy();
@@ -86,9 +86,9 @@ test('fullReset returns to idle work interval, zeroes progress, and clears saved
         assertEqual(timer.state, TimerState.IDLE);
         assertEqual(timer.intervalType, IntervalType.WORK);
         assertEqual(timer.completedWorkIntervals, 0);
-        assertEqual(timer.remainingTime, DefaultDurations.WORK);
+        assertEqual(timer.remainingTime, 1500);
         assertEqual(changed, [IntervalType.WORK]);
-        assertEqual(ticks, [DefaultDurations.WORK]);
+        assertEqual(ticks, [1500]);
         assertEqual(settings.get_string('session-state'), '');
         assertEqual(settings.get_int('session-remaining-time'), -1);
     } finally {
@@ -110,12 +110,12 @@ test('skip advances through a full set ending in a long break', () => {
             timer.skip();
 
         assertEqual(timer.intervalType, IntervalType.LONG_BREAK);
-        assertEqual(timer.remainingTime, DefaultDurations.LONG_BREAK);
+        assertEqual(timer.remainingTime, 900);
         assertEqual(timer.completedWorkIntervals, 0);
 
         timer.skip();
         assertEqual(timer.intervalType, IntervalType.WORK);
-        assertEqual(timer.remainingTime, DefaultDurations.WORK);
+        assertEqual(timer.remainingTime, 1500);
         assertEqual(changed, [
             IntervalType.SHORT_BREAK,
             IntervalType.WORK,
@@ -150,10 +150,10 @@ test('natural work completion emits completion signals and stops idle when auto-
         await until(() => completed.length === 1);
         assertEqual(completed, [IntervalType.WORK]);
         assertEqual(changed, [IntervalType.SHORT_BREAK]);
-        assertEqual(ticks, [0, DefaultDurations.SHORT_BREAK]);
+        assertEqual(ticks, [0, 300]);
         assertEqual(timer.state, TimerState.IDLE);
         assertEqual(timer.intervalType, IntervalType.SHORT_BREAK);
-        assertEqual(timer.remainingTime, DefaultDurations.SHORT_BREAK);
+        assertEqual(timer.remainingTime, 300);
         assertEqual(timer.completedWorkIntervals, 1);
     } finally {
         timer.destroy();
@@ -270,7 +270,7 @@ test('saved state with non-positive remaining time is ignored on startup', () =>
     try {
         assert(timer.state === TimerState.IDLE);
         assertEqual(timer.intervalType, IntervalType.WORK);
-        assertEqual(timer.remainingTime, DefaultDurations.WORK);
+        assertEqual(timer.remainingTime, 1500);
         assertEqual(timer.completedWorkIntervals, 0);
     } finally {
         timer.destroy();

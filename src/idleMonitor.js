@@ -1,4 +1,3 @@
-// Idle detection for Away from Desk feature
 import GLib from 'gi://GLib';
 
 export class IdleMonitor {
@@ -8,7 +7,6 @@ export class IdleMonitor {
         this._idleWatchId = null;
         this._userActiveId = null;
         this._idleStartTime = null;
-        this._wasRunning = false;
         this._onIdle = null;
         this._onReturn = null;
     }
@@ -65,7 +63,6 @@ export class IdleMonitor {
         if (this._onIdle)
             this._onIdle();
 
-        // Watch for user becoming active again
         this._userActiveId = this._idleMonitor.add_user_active_watch(
             () => this._onUserReturned()
         );
@@ -83,7 +80,6 @@ export class IdleMonitor {
         if (this._onReturn)
             this._onReturn(idleDurationSec);
 
-        // Re-install idle watch for next idle period
         this._installIdleWatch();
     }
 

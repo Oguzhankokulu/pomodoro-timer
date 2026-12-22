@@ -1,5 +1,3 @@
-// Focus Mode Manager for Pomodoro Timer
-// Manages wallpaper, DND, and notification sounds during work sessions
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import {WallpaperOption} from './constants.js';
@@ -15,19 +13,16 @@ const WALLPAPER_FILES = {
 export class FocusModeManager {
     constructor(settings, extensionPath) {
         this._settings = settings;
-        this._extensionPath = extensionPath;
         this._wallpapersDir = GLib.build_filenamev([
             extensionPath, 'assets', 'wallpapers',
         ]);
         this._isActive = false;
 
-        // Saved desktop state for restoration
         this._savedWallpaperUri = null;
         this._savedWallpaperUriDark = null;
         this._savedShowBanners = null;
         this._savedEventSounds = null;
 
-        // System GSettings for desktop modifications
         this._bgSettings = new Gio.Settings({
             schema: 'org.gnome.desktop.background',
         });
@@ -38,12 +33,8 @@ export class FocusModeManager {
             schema: 'org.gnome.desktop.sound',
         });
 
-        // Crash recovery: restore desktop state if orphaned from a previous crash
+        // The shell may have crashed during a work session
         this._recoverOrphanedState();
-    }
-
-    get isActive() {
-        return this._isActive;
     }
 
     activate() {
@@ -69,7 +60,7 @@ export class FocusModeManager {
         this._savedShowBanners = this._notifSettings.get_boolean('show-banners');
         this._savedEventSounds = this._soundSettings.get_boolean('event-sounds');
 
-        // Persist to GSettings for crash recovery
+        // Kept in the settings too, so that it survives a crash
         this._settings.set_string('focus-saved-wallpaper-uri', this._savedWallpaperUri);
         this._settings.set_string('focus-saved-wallpaper-uri-dark', this._savedWallpaperUriDark);
         this._settings.set_string('focus-saved-show-banners', String(this._savedShowBanners));
@@ -77,7 +68,6 @@ export class FocusModeManager {
     }
 
     _applyFocusMode() {
-        // Change wallpaper if enabled
         if (this._settings.get_boolean('focus-wallpaper-enabled')) {
             const wallpaperUri = this._getWallpaperUri();
             if (wallpaperUri) {
@@ -86,19 +76,14 @@ export class FocusModeManager {
             }
         }
 
-        // Enable Do Not Disturb if enabled
         if (this._settings.get_boolean('focus-dnd-enabled'))
             this._notifSettings.set_boolean('show-banners', false);
 
-        // Mute notification sounds if enabled
         if (this._settings.get_boolean('focus-mute-sounds'))
             this._soundSettings.set_boolean('event-sounds', false);
     }
 
     _restoreDesktopState() {
-        if (!this._settings || !this._bgSettings)
-            return;
-
         if (this._savedWallpaperUri !== null) {
             this._bgSettings.set_string('picture-uri', this._savedWallpaperUri);
             this._bgSettings.set_string('picture-uri-dark', this._savedWallpaperUriDark);
@@ -113,7 +98,6 @@ export class FocusModeManager {
         this._savedShowBanners = null;
         this._savedEventSounds = null;
 
-        // Clear persisted recovery state
         this._clearPersistedState();
     }
 

@@ -12,6 +12,7 @@ import {
 } from './rows.js';
 
 /**
+ * Builds the page for session lengths, sounds, idle detection and shortcuts.
  *
  * @param {Adw.PreferencesWindow} window
  * @param {Gio.Settings} settings
@@ -35,7 +36,6 @@ export function createBehaviorPage(window, settings) {
         durationsGroup.add(createDurationRow(settings, key, title, window));
     durationsGroup.add(createIntervalCountRow(settings, window));
 
-    // Timer Group
     const timerGroup = new Adw.PreferencesGroup({
         title: 'Timer',
         description: 'Automatically start next interval',
@@ -59,7 +59,6 @@ export function createBehaviorPage(window, settings) {
         )
     );
 
-    // Sound Group
     const soundGroup = new Adw.PreferencesGroup({
         title: 'Sounds',
         description: 'Configure sound effects',
@@ -107,7 +106,6 @@ export function createBehaviorPage(window, settings) {
     ])
         soundGroup.add(createSoundPickerRow(settings, key, title, window));
 
-    // System Group
     const systemGroup = new Adw.PreferencesGroup({
         title: 'System',
         description: 'System integration settings',
@@ -123,7 +121,6 @@ export function createBehaviorPage(window, settings) {
         )
     );
 
-    // Away from Desk Group
     const idleGroup = new Adw.PreferencesGroup({
         title: 'Away from Desk',
         description: 'Detect inactivity and handle idle time during work sessions',
@@ -195,7 +192,6 @@ export function createBehaviorPage(window, settings) {
         });
     }
 
-    // Keybindings Group
     const keybindingsGroup = new Adw.PreferencesGroup({
         title: 'Keybindings',
         description: 'Set keyboard shortcuts. A modifier key (Ctrl, Alt, or Super) is required. Backspace to clear.',

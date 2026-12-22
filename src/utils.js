@@ -1,6 +1,5 @@
-// Utility functions for Pomodoro Timer
-
 /**
+ * Formats seconds as MM:SS.
  *
  * @param {number} seconds
  */
@@ -11,6 +10,7 @@ export function formatTime(seconds) {
 }
 
 /**
+ * Returns the name shown for an interval type.
  *
  * @param {string} intervalType
  */

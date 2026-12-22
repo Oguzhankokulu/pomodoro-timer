@@ -1,4 +1,3 @@
-// Timer state machine for Pomodoro Timer
 import GObject from 'gi://GObject';
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
@@ -31,13 +30,12 @@ export class PomodoroTimer extends GObject.Object {
         this._timeoutId = null;
         this._autoStartTimeoutId = null;
 
-        // Restore saved state from GSettings (for screen lock persistence)
         this._restoreState();
 
         this._settingsChangedId = this._settings.connect(
             'changed',
             (_settings, key) => {
-                // Ignore session state changes to prevent feedback loops
+                // Written by the timer itself
                 if (key.startsWith('session-'))
                     return;
 
@@ -209,7 +207,6 @@ export class PomodoroTimer extends GObject.Object {
         }
     }
 
-    // State persistence methods for screen lock survival
     _saveState() {
         this._settings.set_string('session-state', this._state);
         this._settings.set_string('session-interval-type', this._intervalType);
@@ -232,14 +229,12 @@ export class PomodoroTimer extends GObject.Object {
             'session-completed-intervals'
         );
 
-        // Only restore if we have valid saved state
         if (savedState && savedIntervalType && savedRemainingTime > 0) {
             this._intervalType = savedIntervalType;
             this._remainingTime = savedRemainingTime;
             this._completedWorkIntervals = savedCompletedIntervals;
 
-            // Restore as PAUSED so nothing auto-resumes.
-            // The user can resume with one click.
+            // Paused, so that nothing starts by itself after the screen lock
             if (savedState === TimerState.RUNNING ||
                 savedState === TimerState.PAUSED)
                 this._state = TimerState.PAUSED;
@@ -278,7 +273,6 @@ export class PomodoroTimer extends GObject.Object {
     }
 
     destroy() {
-        // Save state before destruction (for screen lock persistence)
         this._saveState();
         Gio.Settings.sync(); // Flush to disk before process exits
         this._stopTicking();

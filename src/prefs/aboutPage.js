@@ -3,6 +3,7 @@ import Gdk from 'gi://Gdk';
 import Gtk from 'gi://Gtk';
 
 /**
+ * Builds the page with the links, the support card and the QR code.
  *
  * @param {Adw.PreferencesWindow} window
  * @param {any} metadata
@@ -14,7 +15,6 @@ export function createAboutPage(window, metadata, dir) {
         icon_name: 'help-about-symbolic',
     });
 
-    // About section
     const aboutGroup = new Adw.PreferencesGroup({
         title: `Pomodoro Timer - v${metadata['version-name'] || ''}`,
         description: 'A simple and effective Pomodoro timer for GNOME Shell\n© 2025 Oguzhan Kokulu · Licensed under GPL-3.0',
@@ -29,7 +29,6 @@ export function createAboutPage(window, metadata, dir) {
     ])
         aboutGroup.add(createLinkRow(window, title, uri));
 
-    // Donations section
     const donateGroup = new Adw.PreferencesGroup({
         title: 'Support',
         description: 'Your support helps maintain and improve Pomodoro Timer, develop new features, and ensure smooth updates. Even a small donation makes a big difference!\n\nThank you for your support!',
@@ -39,7 +38,6 @@ export function createAboutPage(window, metadata, dir) {
     loadStyles();
     donateGroup.add(createSupportCard(window));
 
-    // QR code
     const qrGroup = new Adw.PreferencesGroup({
         title: 'Scan to Donate',
     });
@@ -60,10 +58,6 @@ export function createAboutPage(window, metadata, dir) {
     return page;
 }
 
-/**
- *
- * @param {Adw.PreferencesWindow} window
- */
 function createSupportCard(window) {
     const bmcUrl = 'https://buymeacoffee.com/oguzhankokl';
 
@@ -123,9 +117,6 @@ function createSupportCard(window) {
     return new Adw.PreferencesRow({activatable: false, child: box});
 }
 
-/**
- *
- */
 function loadStyles() {
     const cssProvider = new Gtk.CssProvider();
     cssProvider.load_from_string(`
@@ -160,12 +151,6 @@ function loadStyles() {
     );
 }
 
-/**
- *
- * @param {Adw.PreferencesWindow} window
- * @param {string} title
- * @param {string} uri
- */
 function createLinkRow(window, title, uri) {
     const row = new Adw.ActionRow({title, activatable: true});
     row.add_suffix(new Gtk.Image({
